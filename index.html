@@ -211,7 +211,7 @@ var _dp=null;window.addEventListener("beforeinstallprompt",function(e){e.prevent
 const defaultDorEntry={id:"",studentName:"",date:"",dor1Juz:"",dor1Quarter:"",dor1Mistakes:"",dor1Repeated:false,dor2Juz:"",dor2Quarter:"",dor2Mistakes:"",dor2Repeated:false,paraTest:false,paraTestJuz:"",paraTestTotalMistakes:"",paraTestResult:"Passed",paraDor:false};
 
 
-const APP_VERSION='hifz-20261210-090431';
+const APP_VERSION='hifz-20261210-090522';
 const SUPABASE_URL="https://yyfkoenhpotzcuwxpnsy.supabase.co";
 const SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl5ZmtvZW5ocG90emN1d3hwbnN5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAzMDM4NzgsImV4cCI6MjA5NTg3OTg3OH0.UDVDhOZgvtMcN89F1hz0725nmVJ7bCLW-BjUxhKZs4g";
 // ── SUPABASE LAYER ─────────────────────────────────────────────
@@ -324,6 +324,7 @@ const TOPBAR_BG="#07150e";
 const BORDER="#e6e1d3";
 function lsGetClasses(){try{const v=JSON.parse(localStorage.getItem("hifzClasses")||"null");return Array.isArray(v)&&v.length?v:["HIFZ CLASS A","HIFZ CLASS B"];}catch(e){return ["HIFZ CLASS A","HIFZ CLASS B"];}}
 let CLASSES=lsGetClasses();
+function clsName(c){return String(c==null?"":c).replace(/^HIFZ CLASS\s+/i,"Hifz Class ");}   // display name only — stored values stay "HIFZ CLASS A/B"
 function lsGetJSON(k){try{const v=JSON.parse(localStorage.getItem(k)||"{}");return v&&typeof v==="object"&&!Array.isArray(v)?v:{};}catch(e){return{};}}
 function lsSaveJSON(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 // "Build Report from Daily Entries" (auto-collate a monthly entry from daily sabaq records)
@@ -1581,7 +1582,7 @@ function generateReportHTML(entry, calc, dorRecords, allRecords, pageNum, yearPl
   h+='<div class="meta-grid">';
   h+='<div class="meta-cell"><div class="meta-lbl">Student\'s Name</div><div class="meta-val">'+esc(entry.name)+'</div></div>';
   h+='<div class="meta-cell"><div class="meta-lbl">Date of Report</div><div class="meta-val">'+dateRange+'</div></div>';
-  h+='<div class="meta-cell" style="border-bottom:none;"><div class="meta-lbl">Class</div><div class="meta-val">'+esc(entry.class)+'</div></div>';
+  h+='<div class="meta-cell" style="border-bottom:none;"><div class="meta-lbl">Class</div><div class="meta-val">'+esc(clsName(entry.class))+'</div></div>';
   h+='<div class="meta-cell" style="border-bottom:none;"><div class="meta-lbl">'+(OP.periodLabel||'Month')+'</div><div class="meta-val">'+monthRange+'</div></div>';
   h+='</div></div>';
 
@@ -2032,7 +2033,7 @@ function DorEntryPage({studentNames,dorRecords,setDorRecords,records,yearPlan,re
 
 
     students.length===0
-      ?React.createElement('div',{style:{textAlign:"center",padding:60,color:"#9CA3AF"}},"No students in "+cls+". Add students via the Classes page.")
+      ?React.createElement('div',{style:{textAlign:"center",padding:60,color:"#9CA3AF"}},"No students in "+clsName(cls)+". Add students via the Classes page.")
       :React.createElement('div',null,
           React.createElement('button',{
             onClick:()=>setQueueIdx(0),
@@ -2317,7 +2318,7 @@ function LatesPage({registerData,setView,records}){
           style:{padding:"8px 18px",borderRadius:20,border:"1.5px solid "+(isSel?GOLD:"#E5E7EB"),
             background:isSel?GOLD:"#fff",color:isSel?"#fff":TEXT,
             cursor:"pointer",fontWeight:"700",fontSize:13,transition:"all 0.15s"}},
-          cls.replace("HIFZ CLASS ","Class "));
+          clsName(cls));
       })
     ),
     // Summary banner
@@ -2765,7 +2766,7 @@ function App(){
   }).sort((a,b)=>(b.dateFrom||"").localeCompare(a.dateFrom||"")),[calced,historyClass,historyStudent,historyDateFrom,historyDateTo]);
 
   function emailHeadteacher(filteredStudents){
-    const lines=filteredStudents.map(s=>"• "+s.name+" ("+s.class+") — avg: "+fmt(s.K,2)+", absences: "+(s.absences||0));
+    const lines=filteredStudents.map(s=>"• "+s.name+" ("+clsName(s.class)+") — avg: "+fmt(s.K,2)+", absences: "+(s.absences||0));
     const body=encodeURIComponent("Hifz Student Summary\n\n"+lines.join("\n"));
     const subj=encodeURIComponent("Al-Ihsaan Hifz — Student Report "+getTodayStr());
     window.open("mailto:"+htEmail+"?subject="+subj+"&body="+body);
@@ -4433,7 +4434,7 @@ function App(){
               React.createElement('div',null,
                 React.createElement('label',{style:{color:"#374151",fontSize:11,fontWeight:"600",display:"block",marginBottom:5}},"CLASS"),
                 React.createElement('select',{value:form.class,onChange:e=>setForm(f=>({...f,class:e.target.value})),style:{border:"1px solid #BFDBFE",borderRadius:8,padding:"7px 10px",fontSize:13,width:"100%",outline:"none",background:"#fff"}},
-                  CLASSES.map(c=>React.createElement('option',{key:c,value:c},c))
+                  CLASSES.map(c=>React.createElement('option',{key:c,value:c},clsName(c)))
                 )
               ),
               React.createElement('div',null,
@@ -4563,7 +4564,7 @@ function App(){
               )
               , React.createElement(FormRow, { label: "Class",}
                 , React.createElement('select', { value: form.class, onChange: e=>fc("class",e.target.value), style: inputStyle,}
-                  , CLASSES.map(c=>React.createElement('option', { key: c, value: c,}, c))
+                  , CLASSES.map(c=>React.createElement('option', { key: c, value: c,}, clsName(c)))
                 )
               )
             )
@@ -4745,7 +4746,7 @@ function App(){
                 style:{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"16px 20px",cursor:"pointer",userSelect:"none"}
               },
                 React.createElement('div', { style:{display:"flex",alignItems:"center",gap:12}},
-                  React.createElement('div', { style:{color:TEXT,fontWeight:"700",fontSize:15}}, cls),
+                  React.createElement('div', { style:{color:TEXT,fontWeight:"700",fontSize:15}}, clsName(cls)),
                   React.createElement('div', { style:{background:GOLD+"18",color:GOLD,borderRadius:20,padding:"4px 12px",fontSize:11,fontWeight:"700",minWidth:90,textAlign:"center",display:"inline-block"}}, classStudents.length+" student"+(classStudents.length!==1?"s":""))
                 ),
                 React.createElement('div', { style:{display:"flex",alignItems:"center",gap:16,flexWrap:"wrap"}},
@@ -4788,7 +4789,7 @@ function App(){
                               onClick:async e=>{e.stopPropagation();
                                 const opts=CLASSES.filter(c=>c!==cls);
                                 if(opts.length===0){showToast("No other class to move to.","warning");return;}
-                                let newCls;if(opts.length===1){newCls=opts[0];}else{const _sel=await showInputModal("Select destination class","Move "+name,{type:"select",choices:opts.map(function(c){return{label:c,value:c};})});newCls=_sel||null;}
+                                let newCls;if(opts.length===1){newCls=opts[0];}else{const _sel=await showInputModal("Select destination class","Move "+name,{type:"select",choices:opts.map(function(c){return{label:clsName(c),value:c};})});newCls=_sel||null;}
                                 if(newCls)moveStudentClass(name,cls,newCls);
                               },
                               style:{background:"transparent",border:"1px solid #2563eb44",color:"#2563eb",borderRadius:6,padding:"4px 8px",cursor:"pointer",fontSize:11,flexShrink:0}
@@ -4827,10 +4828,10 @@ function App(){
                           setNewStudentMsg("");
                         },
                         style:{background:"transparent",border:"1.5px dashed "+GOLD,borderRadius:8,padding:"8px 16px",cursor:"pointer",fontSize:12,color:GOLD,width:"100%",fontWeight:"600"}
-                      },"+ Add Student to "+cls)
+                      },"+ Add Student to "+clsName(cls))
                     : React.createElement('div',{style:{background:DARK,borderRadius:10,border:"1px solid "+BORDER,padding:16}},
                         React.createElement('div',{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}},
-                          React.createElement('div',{style:{color:TEXT,fontWeight:"700",fontSize:13}},"Add Student to "+cls),
+                          React.createElement('div',{style:{color:TEXT,fontWeight:"700",fontSize:13}},"Add Student to "+clsName(cls)),
                           React.createElement('button',{onClick:()=>{setClassAddFormOpen("");setNewStudentMsg("");},style:{background:"transparent",border:"none",cursor:"pointer",color:MUTED,fontSize:18,lineHeight:1}},"×")
                         ),
                         newStudentMsg&&React.createElement('div',{style:{padding:"8px 12px",borderRadius:7,marginBottom:10,background:String(newStudentMsg).startsWith("✅")?"rgba(22,163,74,0.08)":"rgba(220,38,38,0.08)",color:String(newStudentMsg).startsWith("✅")?GREEN:RED,fontSize:12,fontWeight:"500"}},newStudentMsg),
@@ -4880,7 +4881,7 @@ function App(){
                               isStudentProfile:true,
                             };
                             setRecords(function(prev){const next=[...prev,studentRecord];lsSave(next);return next;});
-                            setNewStudentMsg("✅ "+newStudent.name.trim()+" added to "+cls+"!");
+                            setNewStudentMsg("✅ "+newStudent.name.trim()+" added to "+clsName(cls)+"!");
                             setNewStudent({name:"",class:cls,uniqueId:"STU-"+Math.random().toString(36).substring(2,8).toUpperCase(),startDate:"",fatherEmail:"",fatherPhone:"",motherEmail:"",motherPhone:""});
                             setTimeout(function(){setNewStudentMsg("");},3000);
                           },
@@ -4929,7 +4930,7 @@ function App(){
               const curClass=(records.some(r=>r.name===profileName&&r.class===profileClass)?profileClass:getStudentClass(profileName))||CLASSES[0];
               const opts=CLASSES.filter(c=>c!==curClass);
               if(opts.length===0){showToast("No other classes to move to.","warning");return;}
-              let newCls;if(opts.length===1){newCls=opts[0];}else{const _sel=await showInputModal("Select destination class","Move "+profileName,{type:"select",choices:opts.map(function(c){return{label:c,value:c};})});newCls=_sel||null;}
+              let newCls;if(opts.length===1){newCls=opts[0];}else{const _sel=await showInputModal("Select destination class","Move "+profileName,{type:"select",choices:opts.map(function(c){return{label:clsName(c),value:c};})});newCls=_sel||null;}
               if(newCls)moveStudentClass(profileName,curClass,newCls);
             },
             style:{background:"transparent",color:TEXT,border:"1px solid "+BORDER,borderRadius:8,padding:"6px 12px",cursor:"pointer",fontSize:12,fontWeight:"500"}
@@ -4954,7 +4955,7 @@ function App(){
           },hafidhStudents.has(profileName)?"🎓 Hafidh ✓":"🎓 Hafidh")
         )
         , React.createElement('div', { style: {display:"flex",gap:8,marginBottom:14},}
-          , CLASSES.map(c=>React.createElement('button', {key:c,onClick:()=>{setProfileClass(c);setProfileName("");},style:{background:profileClass===c?GOLD:DARK,color:profileClass===c?DARK:TEXT,border:"1px solid "+(GOLD)+"44",borderRadius:8,padding:"8px 18px",cursor:"pointer",fontWeight:"bold",fontSize:13}},c))
+          , CLASSES.map(c=>React.createElement('button', {key:c,onClick:()=>{setProfileClass(c);setProfileName("");},style:{background:profileClass===c?GOLD:DARK,color:profileClass===c?DARK:TEXT,border:"1px solid "+(GOLD)+"44",borderRadius:8,padding:"8px 18px",cursor:"pointer",fontWeight:"bold",fontSize:13}},clsName(c)))
         )
         , React.createElement('select', { value: profileName, onChange: e=>setProfileName(e.target.value), style: {...inputStyle,maxWidth:320},}
           , React.createElement('option', { value: "",}, "— Select student —"  )
@@ -4987,7 +4988,7 @@ function App(){
               , React.createElement(StatBox, { label: "Latest Average" , value: fmt(pl.K,2), color: getAvgColor(pl.K,pl.targetGiven),})
               , React.createElement(StatBox, { label: "Attendance", value: fmt(pl.attendancePct,2)+"%",})
               , React.createElement(StatBox, { label: "Total Months" , value: profileRecords.length,})
-              , React.createElement(StatBox, { label: "Class", value: pl.class, color: TEXT,})
+              , React.createElement(StatBox, { label: "Class", value: clsName(pl.class), color: TEXT,})
               , React.createElement(StatBox, { label: "Behaviour", value: (pl.behaviour||5)+"/5 — "+(BEHAVIOUR_LABELS[pl.behaviour]||"Good"), color: BEHAVIOUR_COLORS[pl.behaviour]||GREEN,})
               , React.createElement(StatBox, { label: "Best Average" , value: fmt(bestK,2), color: GREEN,})
             )
@@ -5125,14 +5126,14 @@ function App(){
                     ? React.createElement('select',{value:profileEdits.class||"",
                         onChange:e=>setProfileEdits(p=>({...p,class:e.target.value})),
                         style:{...inputStyle,fontSize:13}},
-                        CLASSES.map(c=>React.createElement('option',{key:c,value:c},c))
+                        CLASSES.map(c=>React.createElement('option',{key:c,value:c},clsName(c)))
                       )
                     : React.createElement('div',{style:{
                         display:"inline-block",
                         background:GOLD+"18",color:GOLD,
                         borderRadius:20,padding:"3px 12px",
                         fontSize:12,fontWeight:"600"
-                      }},pl.class||"—")
+                      }},clsName(pl.class)||"—")
                 )
               ),
 
@@ -5218,7 +5219,7 @@ function App(){
                     </div>
                     <div style="margin-bottom:24px;">
                     <div style="font-size:20px;font-weight:bold;color:#1a1a2e;margin-bottom:4px;">${esc(pl.name)}</div>
-                    <div style="font-size:13px;color:#666;">${esc(pl.class)}</div>
+                    <div style="font-size:13px;color:#666;">${esc(clsName(pl.class))}</div>
                     </div>
                     <div style="margin-bottom:24px;">
                     <div style="font-size:15px;font-weight:bold;color:#1a3a6b;margin-bottom:16px;letter-spacing:1px;">AVERAGE LINES PER DAY — PROGRESS OVER TIME</div>
@@ -5325,7 +5326,7 @@ function App(){
             ,periods.map(p=>{const k=p.dateFrom+"__"+p.dateTo;return React.createElement('option',{key:k,value:k},p.label);})
           )
           ,React.createElement('div',{style:{display:"flex",gap:0,borderRadius:8,overflow:"hidden",border:"1px solid rgba(201,165,83,0.3)",width:"fit-content"}}
-            ,CLASSES.map((c,i)=>React.createElement('button',{key:c,onClick:()=>setRptClass(c),style:{background:activeClass===c?"#c9a553":"transparent",color:activeClass===c?"#fff":"#6d7a6e",border:"none",borderRight:i===0?"1px solid rgba(201,165,83,0.3)":"none",padding:"8px 20px",cursor:"pointer",fontWeight:activeClass===c?"600":"400",fontSize:12,letterSpacing:"0.05em"}},c))
+            ,CLASSES.map((c,i)=>React.createElement('button',{key:c,onClick:()=>setRptClass(c),style:{background:activeClass===c?"#c9a553":"transparent",color:activeClass===c?"#fff":"#6d7a6e",border:"none",borderRight:i===0?"1px solid rgba(201,165,83,0.3)":"none",padding:"8px 20px",cursor:"pointer",fontWeight:activeClass===c?"600":"400",fontSize:12,letterSpacing:"0.05em"}},clsName(c)))
           )
         )
         /* ── Student lists ── */
@@ -5866,7 +5867,7 @@ function App(){
       , React.createElement('div', { style: {background:CARD,borderRadius:10,padding:18,marginBottom:20,border:"1px solid "+(RED)+"33"},}
         , React.createElement('div', { style: {color:RED,fontWeight:"bold",marginBottom:14},}, "🔍 Filter" )
         , React.createElement('div', { style: {display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(140px,1fr))",gap:12},}
-          , React.createElement('div', null, React.createElement('label', { style: {color:MUTED,fontSize:12,display:"block",marginBottom:4},}, "Class"), React.createElement('select', { value: htClass, onChange: e=>setHtClass(e.target.value), style: inputStyle,}, React.createElement('option', { value: "",}, "All Classes" ), CLASSES.map(c=>React.createElement('option', { key: c, value: c,}, c))))
+          , React.createElement('div', null, React.createElement('label', { style: {color:MUTED,fontSize:12,display:"block",marginBottom:4},}, "Class"), React.createElement('select', { value: htClass, onChange: e=>setHtClass(e.target.value), style: inputStyle,}, React.createElement('option', { value: "",}, "All Classes" ), CLASSES.map(c=>React.createElement('option', { key: c, value: c,}, clsName(c)))))
           , React.createElement('div', null, React.createElement('label', { style: {color:MUTED,fontSize:12,display:"block",marginBottom:4},}, "Student"), React.createElement('select', { value: htStudent, onChange: e=>setHtStudent(e.target.value), style: inputStyle,}, React.createElement('option', { value: "",}, "All Students" ), studentNames.map(n=>React.createElement('option', { key: n, value: n,}, n))))
           , React.createElement('div', null, React.createElement('label', { style: {color:MUTED,fontSize:12,display:"block",marginBottom:4},}, "From Date" ), React.createElement(Input, { type: "date", value: htDateFrom, onChange: setHtDateFrom,}))
           , React.createElement('div', null, React.createElement('label', { style: {color:MUTED,fontSize:12,display:"block",marginBottom:4},}, "To Date" ), React.createElement(Input, { type: "date", value: htDateTo, onChange: setHtDateTo,}))
@@ -6109,7 +6110,7 @@ function App(){
                 ,periods.map(p=>{const key=p.dateFrom+"__"+p.dateTo;return React.createElement('option',{key,value:key},p.label);})
               )
               ,React.createElement('div',{style:{display:"flex",gap:0,borderRadius:8,overflow:"hidden",border:"1px solid rgba(201,165,83,0.3)",width:"fit-content"}}
-                ,CLASSES.map((c,i)=>React.createElement('button',{key:c,onClick:()=>setPosterClass(c),style:{background:posterClass===c?"#c9a553":"transparent",color:posterClass===c?"#fff":"#6d7a6e",border:"none",borderRight:i===0?"1px solid rgba(201,165,83,0.3)":"none",padding:"8px 20px",cursor:"pointer",fontWeight:posterClass===c?"600":"400",fontSize:12,letterSpacing:"0.05em"}},c))
+                ,CLASSES.map((c,i)=>React.createElement('button',{key:c,onClick:()=>setPosterClass(c),style:{background:posterClass===c?"#c9a553":"transparent",color:posterClass===c?"#fff":"#6d7a6e",border:"none",borderRight:i===0?"1px solid rgba(201,165,83,0.3)":"none",padding:"8px 20px",cursor:"pointer",fontWeight:posterClass===c?"600":"400",fontSize:12,letterSpacing:"0.05em"}},clsName(c)))
               )
             )
             ,!first?React.createElement('div',{style:{maxWidth:460,margin:"0 auto"}},React.createElement('div',{style:{textAlign:"center",color:MUTED,padding:60,fontSize:14}},excludedList.length>0?"Everyone is excluded from this ranking.":"No entries for this period."),excludedBlock):(
@@ -6617,7 +6618,7 @@ function SabaqEntryPage({studentNames,records,dorRecords,setRecords,setDorRecord
     )
 
     ,students.length===0
-      ? React.createElement('div',{style:{textAlign:"center",padding:60,color:MUTED}},"No students in "+cls+". Add students via the Classes page.")
+      ? React.createElement('div',{style:{textAlign:"center",padding:60,color:MUTED}},"No students in "+clsName(cls)+". Add students via the Classes page.")
       : React.createElement('div',null
 
           // Column header
@@ -7450,7 +7451,7 @@ function ClassPills({value,onChange}){
         color:value===c?"#fff":"#6b7280",
         border:value===c?"none":"1.5px solid #E5E7EB",
         boxShadow:value===c?"0 4px 12px rgba(196,150,63,0.35)":"0 1px 3px rgba(0,0,0,0.04)",
-        transition:"all 0.15s"}},c))
+        transition:"all 0.15s"}},clsName(c)))
   );
 }
 function DatePill({value,onChange,planDates}){
@@ -8161,7 +8162,7 @@ function NextUpPage({records}){
     const h=gi(s,"hist",cls),last=h[h.length-1];
     push(Object.assign({},s,{seq:(s.seq||0)+1,cls:cls,day:todayStr,top:want,name:last?last.n:"",second:!!(last&&last.s),at:new Date().toISOString()}));
   },[ready,cls,todayStr,roster,st.nx,st.fxNR,st.cls,st.day]);
-  const label=c=>c==="HIFZ CLASS B"?"Hifz B":"Hifz A";
+  const label=c=>c==="HIFZ CLASS B"?"Hifz Class B":"Hifz Class A";
   const pill=on=>({border:"none",borderRadius:17,padding:"8px 22px",fontSize:14,fontWeight:on?700:500,cursor:"pointer",background:on?"#fff":"transparent",color:on?"#1a1f2e":"#6b7280",boxShadow:on?"0 1px 4px rgba(0,0,0,0.12)":"none"});
   const css="@keyframes nextPop{0%{opacity:0;transform:scale(.88)}60%{opacity:1;transform:scale(1.04)}100%{opacity:1;transform:scale(1)}}@keyframes nextPulse{0%,100%{opacity:.45}50%{opacity:1}}";
   const dot=React.createElement('span',{title:ok?"Live":"Offline",style:{display:"inline-block",width:8,height:8,borderRadius:"50%",background:ok?"#22c55e":"#ef4444",marginLeft:8,verticalAlign:"middle"}});
@@ -8289,7 +8290,7 @@ function MonthlyAbsencesPage({yearPlan,registerData}){
       React.createElement('select',{value:month,onChange:e=>setMonth(e.target.value),style:{flex:1,minWidth:150,border:"1px solid #E5E7EB",borderRadius:8,padding:"9px 12px",fontSize:13,color:"#374151",outline:"none",background:"#fff",fontWeight:"600"}},
         monthOptions.map(m=>React.createElement('option',{key:m,value:m},monthLabel(m)))),
       React.createElement('div',{style:{display:"inline-flex",background:"#ece7d6",borderRadius:20,padding:3,gap:2}},
-        [["ALL","All"],["HIFZ CLASS A","Hifz A"],["HIFZ CLASS B","Hifz B"]].map(t=>React.createElement('button',{key:t[0],onClick:()=>setClsF(t[0]),style:pill(clsF===t[0])},t[1])))),
+        [["ALL","All"],["HIFZ CLASS A","Hifz Class A"],["HIFZ CLASS B","Hifz Class B"]].map(t=>React.createElement('button',{key:t[0],onClick:()=>setClsF(t[0]),style:pill(clsF===t[0])},t[1])))),
     React.createElement('div',{style:{fontSize:12,color:"#6b7280",marginBottom:10}},rows.length===0?"No absences in "+monthLabel(month):rows.length+" student"+(rows.length!==1?"s":"")+" · "+totalAbs+" absence"+(totalAbs!==1?"s":"")+" in "+monthLabel(month)),
     rows.length===0?React.createElement('div',{style:{background:"#fff",border:"1px solid #E5E7EB",borderRadius:14,padding:"36px 16px",textAlign:"center",color:"#16a34a",fontWeight:600,fontSize:14}},"No absences this month ✓"):
     React.createElement('div',{style:{background:"#fff",border:"1px solid #E5E7EB",borderRadius:14,overflow:"hidden",boxShadow:"0 1px 6px rgba(0,0,0,0.05)"}},
@@ -8298,7 +8299,7 @@ function MonthlyAbsencesPage({yearPlan,registerData}){
       rows.map((r,i)=>React.createElement('div',{key:r.name,style:Object.assign({},grid,{padding:"10px 12px",borderTop:i?"1px solid #F0EEE6":"none",background:i%2?"#FCFBF7":"#fff"})},
         React.createElement('div',{style:{minWidth:0}},
           React.createElement('div',{style:{fontSize:14,fontWeight:600,color:"#1a1f2e",lineHeight:1.25,overflowWrap:"anywhere"}},r.name),
-          React.createElement('div',{style:{fontSize:10,color:"#9CA3AF",marginTop:1}},r.cls==="HIFZ CLASS B"?"Hifz B":"Hifz A")),
+          React.createElement('div',{style:{fontSize:10,color:"#9CA3AF",marginTop:1}},r.cls==="HIFZ CLASS B"?"Hifz Class B":"Hifz Class A")),
         cell(r.morning),cell(r.evening),
         React.createElement('div',{style:{textAlign:"center",fontSize:17,fontWeight:800,color:"#1a1f2e",lineHeight:1.1}},r.total)))),
     rows.length>0&&React.createElement('div',{style:{fontSize:10.5,color:"#9CA3AF",marginTop:10}},"Blue ✓ = absence that was made up."));
@@ -8394,7 +8395,7 @@ function AbsencesPage({yearPlan,registerData,setRegisterData,records,syncNow}){
       /* Filters */
       React.createElement('div',{style:{display:"flex",gap:8,flexWrap:"wrap",marginBottom:16,alignItems:"center"}},
         CLASSES.map(c=>React.createElement('button',{key:c,onClick:()=>setCls(c),
-          style:{background:cls===c?"#B8934A":"transparent",color:cls===c?"#fff":"#6b7280",border:"1px solid "+(cls===c?"#B8934A":"rgba(184,147,74,0.3)"),borderRadius:20,padding:"6px 14px",cursor:"pointer",fontSize:12,fontWeight:cls===c?"600":"400"}},c)),
+          style:{background:cls===c?"#B8934A":"transparent",color:cls===c?"#fff":"#6b7280",border:"1px solid "+(cls===c?"#B8934A":"rgba(184,147,74,0.3)"),borderRadius:20,padding:"6px 14px",cursor:"pointer",fontSize:12,fontWeight:cls===c?"600":"400"}},clsName(c))),
         React.createElement('select',{value:month,onChange:e=>setMonth(e.target.value),
           style:{border:"1px solid rgba(184,147,74,0.3)",borderRadius:8,padding:"6px 10px",fontSize:12,outline:"none",marginLeft:"auto"}},
           React.createElement('option',{value:""},"All months"),
@@ -8702,7 +8703,7 @@ function ExamReportPage({records,dorRecords,hafidhStudents,yearPlan,teacherConta
   return h("div",{style:{padding:"20px 16px 100px"}},
     /* ── Class + report type + period ── */
     h("div",{style:{marginBottom:20,display:"flex",flexDirection:"column",alignItems:"center",gap:10}},
-      pillGroup(CLASSES.map(c=>[c,c]),c=>cls===c,setCls),
+      pillGroup(CLASSES.map(c=>[c,clsName(c)]),c=>cls===c,setCls),
       pillGroup([["half","Half-Year"],["end","End of Year"],["custom","Custom"]],k=>kind===k,preset),
       h("div",{style:{display:"flex",alignItems:"center",gap:8}},
         h("select",{value:fromM,onChange:e=>{const v=e.target.value;setFromM(v);if(toM&&v>toM)setToM(v);setKind("custom");},style:selStyle},!fromM&&h("option",{value:""},"—"),monthOpts),
@@ -8821,7 +8822,7 @@ function MonthlyReportPage({records,dailySabaqEntries,dorRecords,registerData,ha
       if(rec.class===cls&&rec.name&&!rec.name.startsWith("("))studentSet.add(rec.name);
     });
     var students=[...studentSet].sort();
-    if(students.length===0){showToast("No students found in "+cls,"warning");return;}
+    if(students.length===0){showToast("No students found in "+clsName(cls),"warning");return;}
 
     // Build per-student summaries
     var data=students.map(function(name){
@@ -8899,7 +8900,7 @@ function MonthlyReportPage({records,dailySabaqEntries,dorRecords,registerData,ha
                 style:{padding:"9px 16px",borderRadius:10,border:"1.5px solid "+(sel?GOLD:"#E5E7EB"),
                   background:sel?GOLD:"#fff",color:sel?"#fff":TEXT,
                   cursor:"pointer",fontWeight:"700",fontSize:13}},
-                c.replace("HIFZ CLASS ","Class "));
+                clsName(c));
             })
           )
         ),
@@ -8924,7 +8925,7 @@ function MonthlyReportPage({records,dailySabaqEntries,dorRecords,registerData,ha
     generated&&reportData&&React.createElement("div",null,
       React.createElement("div",{style:{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:16}},
         React.createElement("div",{style:{color:GOLD,fontWeight:"700",fontSize:15}},
-          reportData.cls.replace("HIFZ ","")+" — "+reportData.month),
+          clsName(reportData.cls)+" — "+reportData.month),
         React.createElement("button",{onClick:function(){window.print();},
           style:{padding:"8px 18px",borderRadius:10,border:"1px solid #E5E7EB",
             background:"#fff",color:TEXT,cursor:"pointer",fontSize:13,fontWeight:"600"}},
@@ -9328,7 +9329,7 @@ const SL_SALAAHS=[
   {key:"esha",label:"Esha",letter:"I"}
 ];
 const SL_DEFAULT_SETTINGS={enabled:{fajr:true,dhuhr:false,asr:false,maghrib:false,esha:true},locked:[]};
-const SL_CLASSES=[{cls:"HIFZ CLASS A",label:"Hifz A"},{cls:"HIFZ CLASS B",label:"Hifz B"}];
+const SL_CLASSES=[{cls:"HIFZ CLASS A",label:"Hifz Class A"},{cls:"HIFZ CLASS B",label:"Hifz Class B"}];
 const SL_COLORS=["#dc6a64","#e8914f","#e2a940","#c4b24a","#8dbb55","#4aa06f"];
 const SL_TINTS=["rgba(220,106,100,0.22)","rgba(232,145,79,0.2)","rgba(226,169,64,0.2)","rgba(196,178,74,0.18)","rgba(141,187,85,0.2)","rgba(74,160,111,0.22)"];
 const SL_GREYS=["#c4c4c4","#d6d6d6","#e4e4e4","#eeeeee","#f7f7f7","#ffffff"];
@@ -9792,7 +9793,7 @@ function SalaahTracker(c){
     h("div",{style:{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center",marginBottom:12}},
       SalaahMonthPicker(c,y,m,setY,setM),
       h("div",{style:{display:"flex",borderRadius:10,overflow:"hidden",border:"1px solid rgba(201,165,83,0.4)",background:"#fff"}},
-        [["ALL","All"],["HIFZ CLASS A","Hifz A"],["HIFZ CLASS B","Hifz B"]].map(function(t){return h("button",{key:t[0],onClick:function(){setCf(t[0]);},style:chipStyle(cf===t[0])},t[1]);})),
+        [["ALL","All"],["HIFZ CLASS A","Hifz Class A"],["HIFZ CLASS B","Hifz Class B"]].map(function(t){return h("button",{key:t[0],onClick:function(){setCf(t[0]);},style:chipStyle(cf===t[0])},t[1]);})),
       locked&&h("span",{style:{background:"#fee2e2",color:"#991b1b",fontWeight:800,fontSize:12,borderRadius:20,padding:"6px 12px"}},"🔒 Locked"),
       h("div",{style:{flex:1}}),
       h("button",{onClick:function(){setShowPrint(true);},style:{padding:"10px 16px",borderRadius:10,border:"none",background:"#07150e",color:"#f7f4ec",fontWeight:700,fontSize:14,cursor:"pointer"}},"🖨 Print / Save PDF")),
@@ -9858,7 +9859,7 @@ function SalaahPrintDialog(p){
   return c.modalWrap(h("div",null,
     h("div",{style:{fontSize:18,fontWeight:700,color:TEXT,marginBottom:4}},"Print / Save PDF"),
     h("div",{style:{fontSize:12,color:MUTED,marginBottom:12}},SL_MONTHS[p.m-1]+" "+p.y+" · landscape A4 · black & white"),
-    opt("separate","Hifz A on one page, Hifz B on the back (recommended)","Largest and easiest to read."),
+    opt("separate","Hifz Class A on one page, Hifz Class B on the back (recommended)","Largest and easiest to read."),
     opt("single","Both classes on one sheet","Smaller print. Use only if still legible."),
     p.cf!=="ALL"&&h("div",{style:{fontSize:12,color:MUTED,marginBottom:8}},"Only the selected class filter is printed."),
     h("div",{style:{display:"flex",gap:8,marginTop:8}},
