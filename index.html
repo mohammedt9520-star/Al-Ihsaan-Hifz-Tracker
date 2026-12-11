@@ -211,7 +211,7 @@ var _dp=null;window.addEventListener("beforeinstallprompt",function(e){e.prevent
 const defaultDorEntry={id:"",studentName:"",date:"",dor1Juz:"",dor1Quarter:"",dor1Mistakes:"",dor1Repeated:false,dor2Juz:"",dor2Quarter:"",dor2Mistakes:"",dor2Repeated:false,paraTest:false,paraTestJuz:"",paraTestTotalMistakes:"",paraTestResult:"Passed",paraDor:false};
 
 
-const APP_VERSION='hifz-20261210-090522';
+const APP_VERSION='hifz-20261211-064337';
 const SUPABASE_URL="https://yyfkoenhpotzcuwxpnsy.supabase.co";
 const SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl5ZmtvZW5ocG90emN1d3hwbnN5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAzMDM4NzgsImV4cCI6MjA5NTg3OTg3OH0.UDVDhOZgvtMcN89F1hz0725nmVJ7bCLW-BjUxhKZs4g";
 // ── SUPABASE LAYER ─────────────────────────────────────────────
@@ -1675,7 +1675,7 @@ function generateReportHTML(entry, calc, dorRecords, allRecords, pageNum, yearPl
   h+='</tr></table></div>';
 
   } // end !isHafidh sabaq sections
-  if(isHafidh){
+  if(isHafidh&&!OP.noDor){
     h+='<div class="card">';
     h+='<div class="sec-hdr sec-hdr-crimson"><span class="sec-num">2</span> Dor Record '+PER+'</div>';
     if(juzList.length>0){
@@ -1724,8 +1724,8 @@ function generateReportHTML(entry, calc, dorRecords, allRecords, pageNum, yearPl
   h+='</div>';
   }
 
-  // 5. Dor (Revision) Record — non-Hafidh only (Hafidh see it on page 1)
-  if(!isHafidh){
+  // 5. Dor (Revision) Record — non-Hafidh only (Hafidh see it on page 1); left out of exam reports (OP.noDor)
+  if(!isHafidh&&!OP.noDor){
   h+='<div class="card">';
   h+='<div class="sec-hdr sec-hdr-crimson"><span class="sec-num">5</span> Dor (Revision) Record '+PER+'</div>';
   if(juzList.length>0){
@@ -1760,7 +1760,7 @@ function generateReportHTML(entry, calc, dorRecords, allRecords, pageNum, yearPl
   // Daily Sabaq Analysis
   if(hasQuality&&!isHafidh){
     h+='<div class="card">';
-    h+='<div class="sec-hdr sec-hdr-teal"><span class="sec-num">6</span> Daily Sabaq Analysis</div>';
+    h+='<div class="sec-hdr sec-hdr-teal"><span class="sec-num">'+(OP.noDor?5:6)+'</span> Daily Sabaq Analysis</div>';
     h+='<table class="dtbl"><tr>';
     const mkColor=avgSpM>3?"#e74c3c":avgSpM>1.5?"#e67e22":"#27ae60";
     h+='<td><div class="lbl">Avg SP Mistakes/day</div><div class="val" style="color:'+mkColor+';">'+avgSpM+'</div></td>';
@@ -1778,7 +1778,7 @@ function generateReportHTML(entry, calc, dorRecords, allRecords, pageNum, yearPl
   }
 
   // Behaviour section number shifts if quality section shown
-  const bhvNum=isHafidh?3:(hasQuality?7:6);
+  const bhvNum=isHafidh?(OP.noDor?2:3):((hasQuality?7:6)-(OP.noDor?1:0));
   const cmtNum=bhvNum+1;
 
   // Behaviour
@@ -8580,7 +8580,7 @@ function ExamReportPage({records,dorRecords,hafidhStudents,yearPlan,teacherConta
   const allWithData=[].concat.apply([],CLASSES.map(c=>(rowsByCls[c]||[]).filter(r=>r.entry)));
   const selRows=allWithData.filter(r=>selected.indexOf(r.key)>=0);
   const isTeacher=window._HIFZ_ROLE==="teacher";
-  const OPTS=r=>({title:reportTitle,periodLabel:"Period",quran:(r.hafidh||!r.pr||!r.pr.known)?null:r.pr});
+  const OPTS=r=>({title:reportTitle,periodLabel:"Period",noDor:true,quran:(r.hafidh||!r.pr||!r.pr.known)?null:r.pr});
   function html(r,pg){return generateReportHTML(r.entry,r.calc,dorRecords,records,pg,yearPlan,OPTS(r));}
   function viewReport(r){
     try{
