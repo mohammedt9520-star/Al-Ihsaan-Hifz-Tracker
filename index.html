@@ -211,7 +211,7 @@ var _dp=null;window.addEventListener("beforeinstallprompt",function(e){e.prevent
 const defaultDorEntry={id:"",studentName:"",date:"",dor1Juz:"",dor1Quarter:"",dor1Mistakes:"",dor1Repeated:false,dor2Juz:"",dor2Quarter:"",dor2Mistakes:"",dor2Repeated:false,paraTest:false,paraTestJuz:"",paraTestTotalMistakes:"",paraTestResult:"Passed",paraDor:false};
 
 
-const APP_VERSION='hifz-20261218-074113';
+const APP_VERSION='hifz-20261218-075612';
 const SUPABASE_URL="https://yyfkoenhpotzcuwxpnsy.supabase.co";
 const SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl5ZmtvZW5ocG90emN1d3hwbnN5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAzMDM4NzgsImV4cCI6MjA5NTg3OTg3OH0.UDVDhOZgvtMcN89F1hz0725nmVJ7bCLW-BjUxhKZs4g";
 // ── SUPABASE LAYER ─────────────────────────────────────────────
@@ -1367,8 +1367,8 @@ function downloadBlob(blob,filename){
   setTimeout(function(){URL.revokeObjectURL(url);},5000);
 }
 
-function sbMapSabaqOut(r){return{id:r.id||uid(),name:r.name,class:r.class,from_page:r.fromPage||"",to_page:r.toPage||"",total_full_sides:r.totalFullSides||"",plus_lines:r.plusLines||"",absences:r.absences||"",para_dor_mornings:r.paraDorMornings||"",total_days_of_sabaq:r.totalDaysOfSabaq||"",date_from:r.dateFrom||"",date_to:r.dateTo||"",target_given:r.targetGiven||13,upcoming_target:r.upcomingTarget||13,parent_email1:r.parentEmail1||"",parent_email2:r.parentEmail2||"",father_phone:r.fatherPhone||"",mother_phone:r.motherPhone||"",unique_id:r.uniqueId||"",weak_sabaq_instances:r.weakSabaqInstances||"N/A",weak_dor_instances:r.weakDorInstances||"N/A",teacher_comments:r.teacherComments||"",behaviour:r.behaviour||5,evening_possible_days:r.eveningPossibleDays||"",evening_absences:r.eveningAbsences||"",is_hafidh:r.isHafidh||false,is_student_profile:r.isStudentProfile||false,updated_at:new Date().toISOString()};}
-function sbMapSabaqIn(r){return{id:r.id,name:r.name,class:r.class,fromPage:r.from_page||"",toPage:r.to_page||"",totalFullSides:r.total_full_sides||"",plusLines:r.plus_lines||"",absences:r.absences||"",paraDorMornings:r.para_dor_mornings||"",totalDaysOfSabaq:r.total_days_of_sabaq||"",dateFrom:r.date_from||"",dateTo:r.date_to||"",targetGiven:r.target_given||13,upcomingTarget:r.upcoming_target||13,parentEmail1:r.parent_email1||"",parentEmail2:r.parent_email2||"",fatherPhone:r.father_phone||"",motherPhone:r.mother_phone||"",uniqueId:r.unique_id||"",weakSabaqInstances:r.weak_sabaq_instances||"N/A",weakDorInstances:r.weak_dor_instances||"N/A",teacherComments:r.teacher_comments||"",behaviour:r.behaviour||5,eveningPossibleDays:r.evening_possible_days||"",eveningAbsences:r.evening_absences||"",isHafidh:r.is_hafidh||false,isStudentProfile:r.is_student_profile||false};}
+function sbMapSabaqOut(r){return{id:r.id||uid(),name:r.name,class:r.class,from_page:r.fromPage||"",to_page:r.toPage||"",total_full_sides:r.totalFullSides||"",plus_lines:r.plusLines||"",absences:r.absences||"",para_dor_mornings:r.paraDorMornings||"",total_days_of_sabaq:r.totalDaysOfSabaq||"",date_from:r.dateFrom||"",date_to:r.dateTo||"",target_given:r.targetGiven||13,upcoming_target:r.upcomingTarget||13,parent_email1:r.parentEmail1||"",parent_email2:r.parentEmail2||"",father_phone:r.fatherPhone||"",mother_phone:r.motherPhone||"",unique_id:r.uniqueId||"",weak_sabaq_instances:r.weakSabaqInstances||"N/A",weak_dor_instances:r.weakDorInstances||"N/A",teacher_comments:r.teacherComments||"",behaviour:r.behaviour||5,evening_possible_days:r.eveningPossibleDays||"",evening_absences:r.eveningAbsences||"",is_hafidh:r.isHafidh||false,is_student_profile:r.isStudentProfile||false,student_no:(r.studentNo===""||r.studentNo==null||isNaN(parseInt(r.studentNo,10)))?null:parseInt(r.studentNo,10),initials:r.initials||"",updated_at:new Date().toISOString()};}
+function sbMapSabaqIn(r){return{id:r.id,name:r.name,class:r.class,fromPage:r.from_page||"",toPage:r.to_page||"",totalFullSides:r.total_full_sides||"",plusLines:r.plus_lines||"",absences:r.absences||"",paraDorMornings:r.para_dor_mornings||"",totalDaysOfSabaq:r.total_days_of_sabaq||"",dateFrom:r.date_from||"",dateTo:r.date_to||"",targetGiven:r.target_given||13,upcomingTarget:r.upcoming_target||13,parentEmail1:r.parent_email1||"",parentEmail2:r.parent_email2||"",fatherPhone:r.father_phone||"",motherPhone:r.mother_phone||"",uniqueId:r.unique_id||"",weakSabaqInstances:r.weak_sabaq_instances||"N/A",weakDorInstances:r.weak_dor_instances||"N/A",teacherComments:r.teacher_comments||"",behaviour:r.behaviour||5,eveningPossibleDays:r.evening_possible_days||"",eveningAbsences:r.evening_absences||"",isHafidh:r.is_hafidh||false,isStudentProfile:r.is_student_profile||false,studentNo:(r.student_no===null||r.student_no===undefined)?"":r.student_no,initials:r.initials||""};}
 function sbMapDorOut(r){return{id:r.id||uid(),student_name:r.studentName,date:r.date,dor1_juz:r.dor1Juz||"",dor1_quarter:r.dor1Quarter||"",dor1_mistakes:r.dor1Mistakes||"",dor1_repeated:r.dor1Repeated||false,dor2_juz:r.dor2Juz||"",dor2_quarter:r.dor2Quarter||"",dor2_mistakes:r.dor2Mistakes||"",dor2_repeated:r.dor2Repeated||false,dor1_scrape:r.dor1Scrape||false,dor1_no_time:r.dor1NoTime||false,dor2_scrape:r.dor2Scrape||false,dor2_no_time:r.dor2NoTime||false,dor2_exempt:r.dor2Exempt||false,dor2_para_dor:r.dor2ParaDor||false,morning_dor:r.morningDor||false,para_dor:r.paraDor||false,para_test:r.paraTest||false,para_test_juz:r.paraTestJuz||"",para_test_total_mistakes:r.paraTestTotalMistakes||"",para_test_result:r.paraTestResult||"Passed"};}
 function sbMapDorIn(r){return{id:r.id,studentName:r.student_name,date:r.date,dor1Juz:r.dor1_juz||"",dor1Quarter:r.dor1_quarter||"",dor1Mistakes:r.dor1_mistakes||"",dor1Repeated:r.dor1_repeated||false,dor2Juz:r.dor2_juz||"",dor2Quarter:r.dor2_quarter||"",dor2Mistakes:r.dor2_mistakes||"",dor2Repeated:r.dor2_repeated||false,dor1Scrape:r.dor1_scrape||false,dor1NoTime:r.dor1_no_time||false,dor2Scrape:r.dor2_scrape||false,dor2NoTime:r.dor2_no_time||false,dor2Exempt:r.dor2_exempt||false,dor2ParaDor:r.dor2_para_dor||false,morningDor:r.morning_dor||false,paraDor:r.para_dor||false,paraTest:r.para_test||false,paraTestJuz:r.para_test_juz||"",paraTestTotalMistakes:r.para_test_total_mistakes||"",paraTestResult:r.para_test_result||"Passed"};}
 function sbMapDailyOut(r){return{id:r.id||uid(),student_name:r.studentName,class:r.class,date:r.date,absent:r.absent||false,sabaq_para:r.sabaqPara||false,sp_lines:r.spLines||0,sp_mistakes:r.spMistakes||0,sp_scrape:r.spScrape||false,sp_kaccha2:r.spKaccha2||false,sp2_done:r.sp2Done||false,sp2_mistakes:r.sp2Mistakes||0,sp2_scrape:r.sp2Scrape||false,sp2_kaccha:r.sp2Kaccha||false,sabaq_lines:r.sabaqLines||0,sabaq_mistakes:r.sabaqMistakes||0,sabaq_weak:r.sabaqWeak||false,sabaq_less_lines:r.sabaqLessLines||false,sabaq_kaccha:r.sabaqKaccha||false,para_dor:r.paraDor||false,pd_juz:r.pdJuz||"",pd_quarter:r.pdQuarter||"",pd_mistakes:r.pdMistakes||0,pd_scrape:r.pdScrape||false,pd_kaccha:r.pdKaccha||false,pd_no_time:r.pdNoTime||false,pd_is_para_dor:r.pdIsParaDor||false,morning_dor:r.morningDor||false,has_dor:r.hasDor||false,dor_juz:r.dorJuz||"",dor_quarter:r.dorQuarter||"",dor_mistakes:r.dorMistakes||0,dor_scrape:r.dorScrape||false,comment:r.comment||""};}
@@ -2358,6 +2358,158 @@ function VoiceDock({mode,students,isHafidh,onItems,onClose}){
             ,opts.map(function(n){return React.createElement('option',{key:n,value:n},n);})));
       }))
       :null);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TEACHERS COMMENTS — daily message for the day's concerns + student numbers key
+// Built from what was recorded that day (Sabaq Para, Sabaq lines, Dor, Para Dor, Para Test) plus any spoken comment.
+// ═══════════════════════════════════════════════════════════════
+var TC_KEY_TEXT=["KEY",
+  "Scraped = it counted, but needs a lot of effort",
+  "Weak = Was sent back to relearn and repeated, so it counted",
+  "Poor/kaccha/Didn't know it = not good enough for it to be counted (can result to detention)",
+  "Less sabaq = Less than 11 (can result to detention)",
+  "Didn't learn it/ No Sabak = Student wasn't ready/able to even attempt to pray (can result to detention)"].join("\n\n");
+function tcOrd(n){return({"1":"1st","2":"2nd","3":"3rd","4":"4th"})[String(n)]||String(n);}
+function tcQ(q){q=normQuarter(q);if(!q)return"";return/half/i.test(q)?q:tcOrd(q)+" Quarter";}
+function tcDate(d){var p=String(d||"").split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0].slice(2):String(d||"");}
+function tcClassLabel(c){return String(c||"").replace(/^HIFZ CLASS\s+/i,"Hifz ");}
+function tcCap(s){s=String(s||"").trim();return s?s.charAt(0).toUpperCase()+s.slice(1):s;}
+function tcInitials(n){return String(n||"").trim().split(/\s+/).map(function(w){return w.charAt(0).toUpperCase();}).join("").slice(0,3);}
+
+// name → {no, ini, cls}.  The profile record is the source of truth; older monthly rows only fill gaps.
+function tcNumberMap(records){
+  var map={};
+  (records||[]).forEach(function(r){
+    if(!r||!r.name)return;
+    var no=parseInt(r.studentNo,10),cur=map[r.name];
+    if(r.isStudentProfile)map[r.name]={no:isNaN(no)?null:no,ini:r.initials||"",cls:r.class,profile:true};
+    else if(!isNaN(no)&&!(cur&&cur.profile))map[r.name]={no:no,ini:r.initials||"",cls:r.class,profile:false};
+  });
+  return map;
+}
+
+// Everything worth mentioning about one student on one day
+function tcStudentText(name,date,hz,daily,dors){
+  var parts=[],e=null;
+  (daily||[]).forEach(function(x){if(x.studentName===name&&x.date===date)e=x;});
+  if(e&&!e.absent&&!hz){
+    var failBoth=!!(e.spKaccha2&&e.sp2Done&&e.sp2Kaccha);
+    if(e.spKaccha2){
+      if(failBoth)parts.push("Sabak Para Kaccha, No Sabak");
+      else if(e.sp2Done)parts.push("Sabak Para Weak");        // sent back, repeated, counted
+      else parts.push("Sabak Para Kaccha");
+    } else if(e.spScrape)parts.push("Sabak Para Scrape");
+    if(!failBoth){
+      var ln=Number(e.sabaqLines)||0;
+      if(e.sabaqWeak)parts.push("Sabak Weak");
+      if(ln>0&&ln<11&&!e.sabaqLessLines)parts.push("Sabak Less");   // fewer lines on a last-sabaq day is expected
+    }
+  }
+  var mine=(dors||[]).filter(function(d){return d.studentName===name&&d.date===date;})
+    .sort(function(a,b){return (b.morningDor?1:0)-(a.morningDor?1:0);});
+  mine.forEach(function(r){
+    var suffix=r.morningDor?" (Morning)":" (Evening)";
+    [[r.dor1Juz,r.dor1Quarter,r.dor1Repeated,r.dor1Scrape,r.dor1NoTime,r.paraDor&&!r.paraTest,false],
+     [r.dor2Juz,r.dor2Quarter,r.dor2Repeated,r.dor2Scrape,r.dor2NoTime,r.dor2ParaDor,r.dor2Exempt]
+    ].forEach(function(s){
+      var q=tcQ(s[1]),rep=s[2],scr=s[3],nt=s[4],para=!!s[5],exempt=s[6];
+      if(exempt)return;
+      var label=para?"Para Dor":"Dor",suf=para?"":suffix;
+      if(nt)parts.push(q?"No "+q+suffix:"No Dor"+suffix);
+      else if(rep&&s[0])parts.push(label+(q?" "+q:"")+" Kaccha"+suf);
+      else if(scr&&s[0])parts.push(label+(q?" "+q:"")+" Scrape"+suf);
+    });
+    if(r.paraTest&&r.paraTestResult&&r.paraTestResult!=="Passed")parts.push("Para Test"+(r.paraTestJuz?" Juz "+r.paraTestJuz:"")+" "+r.paraTestResult+suffix);
+  });
+  var cm=(e&&e.comment&&String(e.comment).trim())?tcCap(e.comment):"";
+  return parts.join(" ")+(parts.length&&cm?". ":"")+cm;
+}
+
+function tcBuildMessage(date,records,daily,dors,hafidh){
+  var nm=tcNumberMap(records),seen={},byClass={};
+  (daily||[]).forEach(function(e){if(e.date===date)seen[e.studentName]=e.class;});
+  (dors||[]).forEach(function(d){if(d.date===date&&!seen[d.studentName])seen[d.studentName]=(nm[d.studentName]&&nm[d.studentName].cls)||"";});
+  Object.keys(seen).forEach(function(n){
+    var cls=(nm[n]&&nm[n].cls)||seen[n];
+    var txt=tcStudentText(n,date,hafidh&&hafidh.has(n),daily,dors);
+    if(!txt)return;
+    var no=nm[n]&&nm[n].no;
+    (byClass[cls]=byClass[cls]||[]).push({n:n,no:no,txt:(no!=null?no:shortName(n))+" - "+txt});
+  });
+  var out=["Teachers Comments: "+tcDate(date),""];
+  (typeof CLASSES!=="undefined"?CLASSES:["HIFZ CLASS A","HIFZ CLASS B"]).forEach(function(c){
+    out.push(tcClassLabel(c));
+    var rows=(byClass[c]||[]).sort(function(a,b){
+      if(a.no!=null&&b.no!=null)return a.no-b.no;if(a.no!=null)return -1;if(b.no!=null)return 1;return a.n.localeCompare(b.n);});
+    if(rows.length)rows.forEach(function(r){out.push(r.txt);});else out.push("No concerns today");
+    out.push("");
+  });
+  out.push(TC_KEY_TEXT);
+  return out.join("\n");
+}
+
+// "JZ – 1    Jazib Zaeem" for every numbered student, in number order, using the names already on the system
+function tcLegend(records){
+  var nm=tcNumberMap(records);
+  return Object.keys(nm).filter(function(n){return nm[n].no!=null;})
+    .sort(function(a,b){return nm[a].no-nm[b].no;})
+    .map(function(n){return(nm[n].ini||tcInitials(n))+" \u2013 "+nm[n].no+"    "+n;}).join("\n");
+}
+function tcCopy(text){
+  function fallback(){var t=document.createElement("textarea");t.value=text;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();try{document.execCommand("copy");}catch(e){}document.body.removeChild(t);showToast("Copied","success",1800);}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(function(){showToast("Copied","success",1800);},fallback);else fallback();
+}
+
+function TeachersCommentsPage({records,setRecords,dailySabaqEntries,dorRecords,hafidhStudents}){
+  var _d=React.useState(getTodayStr()),date=_d[0],setDate=_d[1];
+  var _o=React.useState(null),over=_o[0],setOver=_o[1];       // hand-edited message (null = use the generated one)
+  var _o2=React.useState(null),over2=_o2[0],setOver2=_o2[1];
+  var _n=React.useState(false),showNums=_n[0],setShowNums=_n[1];
+  React.useEffect(function(){setOver(null);},[date]);
+  var generated=React.useMemo(function(){return tcBuildMessage(date,records,dailySabaqEntries,dorRecords,hafidhStudents);},[date,records,dailySabaqEntries,dorRecords,hafidhStudents]);
+  var legend=React.useMemo(function(){return tcLegend(records);},[records]);
+  var msg1=over===null?generated:over,msg2=over2===null?legend:over2;
+
+  function setStudent(name,patch){
+    setRecords(function(prev){
+      var next=prev.map(function(r){return(r.isStudentProfile&&r.name===name)?Object.assign({},r,patch):r;});
+      lsSave(next);return next;
+    });
+    scheduleSync();
+  }
+  function wa(t){window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank");}
+  var btn={flex:1,height:42,borderRadius:10,fontSize:13,fontWeight:800,cursor:"pointer"};
+  function block(title,sub,text,setText,dirty,reset){
+    return React.createElement('div',{style:{background:"#fff",border:"1.5px solid #DCE2EC",borderRadius:16,padding:"12px 12px 10px",marginBottom:14}}
+      ,React.createElement('div',{style:{fontSize:13,fontWeight:800,color:"#1a1f2e"}},title)
+      ,React.createElement('div',{style:{fontSize:11,color:"#9CA3AF",margin:"2px 0 8px"}},sub)
+      ,React.createElement('textarea',{value:text,onChange:function(e){setText(e.target.value);},rows:Math.min(26,Math.max(6,text.split("\n").length+1)),style:{width:"100%",boxSizing:"border-box",border:"1.5px solid #E5E7EB",borderRadius:10,padding:"9px 10px",fontSize:13,fontFamily:"inherit",lineHeight:1.5,outline:"none",resize:"vertical"}})
+      ,React.createElement('div',{style:{display:"flex",gap:8,marginTop:8}}
+        ,React.createElement('button',{onClick:function(){tcCopy(text);},style:Object.assign({},btn,{border:"none",background:"linear-gradient(135deg,#0d6b5e,#1a8a7a)",color:"#fff"})},"Copy")
+        ,React.createElement('button',{onClick:function(){wa(text);},style:Object.assign({},btn,{border:"1.5px solid #16a34a",background:"#fff",color:"#16a34a"})},"WhatsApp")
+        ,dirty?React.createElement('button',{onClick:reset,style:Object.assign({},btn,{flex:0.8,border:"1.5px solid #E5E7EB",background:"#fff",color:"#6b7280"})},"\u21BB Reset"):null));
+  }
+  var profiles=(records||[]).filter(function(r){return r.isStudentProfile&&r.name&&!r.name.startsWith("(");});
+  return React.createElement('div',{style:{padding:"18px 16px 40px",maxWidth:680,margin:"0 auto"}}
+    ,React.createElement(PageTitle,{title:"Teachers Comments",sub:"Built from the day's records \u00B7 edit, then copy"})
+    ,React.createElement(DatePill,{value:date,onChange:setDate,planDates:[]})
+    ,block("1. Teachers Comments","Concerns recorded for this date, with spoken comments. Only students with something to report are listed.",msg1,setOver,over!==null,function(){setOver(null);})
+    ,block("2. Student numbers key","Send after the comments so parents know which number is their son.",msg2,setOver2,over2!==null,function(){setOver2(null);})
+    ,React.createElement('button',{onClick:function(){setShowNums(!showNums);},style:{width:"100%",height:44,borderRadius:12,border:"1.5px solid #C4963F",background:"#fff",color:"#8a6a20",fontWeight:800,fontSize:13,cursor:"pointer",marginBottom:10}},showNums?"Hide student numbers":"Edit student numbers & initials")
+    ,showNums&&(typeof CLASSES!=="undefined"?CLASSES:[]).map(function(c){
+      var list=profiles.filter(function(r){return r.class===c;}).sort(function(a,b){
+        var x=parseInt(a.studentNo,10),y=parseInt(b.studentNo,10);
+        if(!isNaN(x)&&!isNaN(y))return x-y;if(!isNaN(x))return -1;if(!isNaN(y))return 1;return a.name.localeCompare(b.name);});
+      return React.createElement('div',{key:c,style:{background:"#fff",border:"1.5px solid #DCE2EC",borderRadius:14,padding:"10px 12px",marginBottom:10}}
+        ,React.createElement('div',{style:{fontSize:12,fontWeight:800,color:"#8a6a20",marginBottom:6}},clsName(c))
+        ,list.map(function(r){
+          return React.createElement('div',{key:r.id,style:{display:"flex",alignItems:"center",gap:8,padding:"4px 0"}}
+            ,React.createElement('input',{type:"number",inputMode:"numeric",min:"1",placeholder:"No.",value:r.studentNo===undefined||r.studentNo===null?"":r.studentNo,onChange:function(e){var v=parseInt(e.target.value,10);setStudent(r.name,{studentNo:isNaN(v)?"":v});},style:{width:56,border:"1.5px solid #E5E7EB",borderRadius:8,padding:"7px 6px",fontSize:14,textAlign:"center",outline:"none"}})
+            ,React.createElement('input',{type:"text",maxLength:4,placeholder:tcInitials(r.name),value:r.initials||"",onChange:function(e){setStudent(r.name,{initials:e.target.value.toUpperCase().replace(/[^A-Z]/g,"")});},style:{width:60,border:"1.5px solid #E5E7EB",borderRadius:8,padding:"7px 6px",fontSize:14,textAlign:"center",outline:"none",textTransform:"uppercase"}})
+            ,React.createElement('div',{style:{flex:1,minWidth:0,fontSize:13,fontWeight:700,color:"#1a1f2e",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}},r.name));
+        }));
+    }));
 }
 
 // DOR ENTRY PAGE
@@ -4567,6 +4719,7 @@ function App(){
     {icon:"⚠️",label:"Absences",view:"absences"},
     {icon:"⏰",label:"Lates",view:"lates"},
     {icon:"📊",label:"Monthly Report",view:"monthlyReport"},
+    {icon:"💬",label:"Teachers Comments",view:"teacherComments"},
     {icon:"🎓",label:"Exam Report",view:"examReport"},
     {icon:"🏫",label:"Classes",view:"classes"},
     {icon:"📅",label:"Year Planner",view:"yearPlanner"},
@@ -4787,6 +4940,7 @@ function App(){
         {label:"Records & Reports",items:[
           {icon:"➕",label:"Add Monthly Entry",sub:"Collate & save monthly record",view:"addEntry",accent:"#B8934A"},
           {icon:"📊",label:"Monthly Report",sub:"Class summary · Dor heat map",view:"monthlyReport",accent:"#7C3AED"},
+          {icon:"💬",label:"Teachers Comments",sub:"Daily message \u00b7 student numbers",view:"teacherComments",accent:"#B8934A"},
           {icon:"🎓",label:"Exam Report",sub:"Half-year / end-of-year reports",view:"examReport",accent:"#0d6b5e"},
           {icon:"📄",label:"Reports",sub:"Email reports to parents",view:"reports",accent:"#059669"},
         ]},
@@ -4903,6 +5057,7 @@ function App(){
     , view==="monthlyAbsences"&&React.createElement(MonthlyAbsencesPage, {yearPlan:yearPlan,registerData:registerData,})
 
     , view==="absences"&&React.createElement(AbsencesPage, {yearPlan:yearPlan,registerData:registerData,setRegisterData:setRegisterData,records:records,syncNow:syncNow,})
+    , view==="teacherComments"&&React.createElement(TeachersCommentsPage, {records:records,setRecords:setRecords,dailySabaqEntries:dailySabaqEntries,dorRecords:dorRecords,hafidhStudents:hafidhStudents,})
     , view==="examReport"&&React.createElement(ExamReportPage, {records:records,dorRecords:dorRecords,hafidhStudents:hafidhStudents,yearPlan:yearPlan,teacherContacts:teacherContacts,setTeacherContacts:setTeacherContacts,emailsSent:emailsSent,setEmailsSent:setEmailsSent,})
     , view==="monthlyReport"&&React.createElement(MonthlyReportPage, {records:records,dailySabaqEntries:dailySabaqEntries,dorRecords:dorRecords,registerData:registerData,hafidhStudents:hafidhStudents,})
 
