@@ -211,7 +211,7 @@ var _dp=null;window.addEventListener("beforeinstallprompt",function(e){e.prevent
 const defaultDorEntry={id:"",studentName:"",date:"",dor1Juz:"",dor1Quarter:"",dor1Mistakes:"",dor1Repeated:false,dor2Juz:"",dor2Quarter:"",dor2Mistakes:"",dor2Repeated:false,paraTest:false,paraTestJuz:"",paraTestTotalMistakes:"",paraTestResult:"Passed",paraDor:false};
 
 
-const APP_VERSION='hifz-20261218-075921';
+const APP_VERSION='hifz-20261218-080005';
 const SUPABASE_URL="https://yyfkoenhpotzcuwxpnsy.supabase.co";
 const SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl5ZmtvZW5ocG90emN1d3hwbnN5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAzMDM4NzgsImV4cCI6MjA5NTg3OTg3OH0.UDVDhOZgvtMcN89F1hz0725nmVJ7bCLW-BjUxhKZs4g";
 // ── SUPABASE LAYER ─────────────────────────────────────────────
@@ -1856,7 +1856,7 @@ var VC_NUMW={zero:0,nil:0,oh:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,e
 // Words the recogniser often writes instead of a number — only trusted next to a keyword
 var VC_WEAK={to:2,too:2,tu:2,for:4,fore:4,won:1,ate:8,tree:3,free:3,fife:5};
 var VC_ORD={first:1,"1st":1,second:2,"2nd":2,third:3,"3rd":3,fourth:4,"4th":4,forth:4};
-var VC_FILLER={and:1,a:1,an:1,the:1,with:1,has:1,had:1,got:1,did:1,is:1,was:1,he:1,she:1,his:1,her:1,of:1,plus:1,then:1,next:1,also:1,okay:1,ok:1,um:1,uh:1,er:1,in:1,on:1,at:1,only:1,just:1,student:1,brother:1,boy:1,number:1,total:1,read:1,recited:1,"i":1,my:1,"it":1,so:1,sabaq:1,sabak:1,sabaqs:1,sabaki:1,sabbaq:1,comment:1,comments:1,note:1,less:1};
+var VC_FILLER={and:1,a:1,an:1,the:1,with:1,has:1,had:1,got:1,did:1,is:1,was:1,he:1,she:1,his:1,her:1,of:1,plus:1,then:1,next:1,also:1,okay:1,ok:1,um:1,uh:1,er:1,in:1,on:1,at:1,only:1,just:1,student:1,brother:1,boy:1,number:1,total:1,read:1,recited:1,"i":1,my:1,"it":1,so:1,sabaq:1,sabak:1,sabaqs:1,sabaki:1,sabbaq:1,comment:1,comments:1,note:1};
 var VC_KW={
   mk:["mistake","mistakes","mistaken","mistook","mistaks","error","errors","mistaked"],
   ln:["line","lines","lion","lions","lane","lanes","lined"],
@@ -1868,6 +1868,7 @@ var VC_KW={
   half:["half","halves","have"],
   zero:["clean","perfect","flawless","none","nothing"],
   weak:["weak","week","weakly"],
+  less:["less","lest"],
   dor:["dor","door","dorr","doer","dore","dour","dora"],
   passed:["passed","pass","past","pasd"],
   failed:["failed","fail","failure","fell"],
@@ -1990,14 +1991,15 @@ function vcInt(v,lo,hi){return typeof v==="number"&&Math.floor(v)===v&&v>=lo&&v<
 
 // ── Morning, normal student: Sabaq Para mistakes / scrape / kaccha / lines ──
 function vcParseSP(T){
-  var r={mk:null,lines:null,scrape:false,kaccha:false,absent:false,weak:false},bare=[];
+  var r={mk:null,lines:null,scrape:false,kaccha:false,absent:false,weak:false,less:false,kaccha2:false},bare=[];
   for(var i=0;i<T.length;i++){
     var o=T[i];
     if(o.t==="kw"){
       if(o.k==="scrape")r.scrape=true;
-      else if(o.k==="kaccha")r.kaccha=true;
+      else if(o.k==="kaccha"){if(r.kaccha)r.kaccha2=true;r.kaccha=true;}   // second "kaccha" = failed the repeat too
       else if(o.k==="absent")r.absent=true;
       else if(o.k==="weak")r.weak=true;
+      else if(o.k==="less")r.less=true;
       else if(o.k==="zero"&&r.mk===null)r.mk=0;
     } else if(o.t==="no"&&vcIsKw(T[i+1],"mk")){
       if(r.mk===null)r.mk=0;
@@ -2236,7 +2238,7 @@ function vcHasData(it){
   if(!it)return false;
   if(it.absent||it.comment||it.pt||it.d1||it.d2)return true;
   var s=it.sp;
-  return !!(s&&(s.mk!==null||s.lines!==null||s.scrape||s.kaccha||s.weak));
+  return !!(s&&(s.mk!==null||s.lines!==null||s.scrape||s.kaccha||s.weak||s.less));
 }
 // Stable signature of what an item would write (used to apply only what changed while speaking)
 function vcSig(it){return JSON.stringify([it.absent,it.comment,it.sp,it.d1,it.d2,it.pt]);}
@@ -2404,7 +2406,7 @@ function tcStudentText(name,date,hz,daily,dors){
     } else if(e.spScrape)parts.push("Sabak Para Scrape");
     if(!failBoth){
       var ln=Number(e.sabaqLines)||0;
-      var less=ln>0&&ln<11&&!e.sabaqLessLines;   // fewer lines on a last-sabaq day is expected
+      var less=!!e.sabaqLessLines;   // teacher's discretion — never worked out from the line count
       if(e.sabaqWeak&&less)parts.push("Sabak Weak and Less");
       else if(e.sabaqWeak)parts.push("Sabak Weak");
       else if(less)parts.push("Sabak Less");
@@ -7144,15 +7146,16 @@ function SabaqEntryPage({studentNames,records,dorRecords,setRecords,setDorRecord
         sp2Done:false,sp2Mistakes:"",sp2Scrape:false,sp2Kaccha:false,
         sabaqLines:"",sabaqWeak:false,sabaqLessLines:false,dorDone:false};
       const sp=it.sp;
-      const hasSP=!!(sp&&(sp.mk!==null||sp.lines!==null||sp.scrape||sp.kaccha||sp.weak));
+      const hasSP=!!(sp&&(sp.mk!==null||sp.lines!==null||sp.scrape||sp.kaccha||sp.weak||sp.less));
       if((hasSP||it.d1)&&n.absent)n.absent=false;
       if(!hz.has(row.name)&&sp){
         const clr={sp2Done:false,sp2Mistakes:"",sp2Scrape:false,sp2Kaccha:false};
-        if(sp.kaccha)Object.assign(n,{spMistakes:String(sp.mk!==null?sp.mk:4),spScrape:false,spKaccha:true,sp2Done:true,sp2Mistakes:"0",sp2Scrape:false,sp2Kaccha:false});
+        if(sp.kaccha)Object.assign(n,{spMistakes:String(sp.mk!==null?sp.mk:4),spScrape:false,spKaccha:true,sp2Done:true,sp2Mistakes:sp.kaccha2?"4":"0",sp2Scrape:false,sp2Kaccha:!!sp.kaccha2});
         else if(sp.scrape)Object.assign(n,clr,{spMistakes:String(sp.mk!==null?sp.mk:3.5),spScrape:true,spKaccha:false});
         else if(sp.mk!==null)Object.assign(n,clr,{spMistakes:String(sp.mk),spScrape:false,spKaccha:false});
         if(sp.lines>0)n.sabaqLines=String(sp.lines);
         if(sp.weak)n.sabaqWeak=true;
+        if(sp.less)n.sabaqLessLines=true;
       }
       if(it.d1)applyDor(n,it.d1);   // Hafidh Dor, or a normal student's morning Dor / Para Dor
       return n;
@@ -7440,6 +7443,7 @@ function SabaqEntryPage({studentNames,records,dorRecords,setRecords,setDorRecord
                       ,!absent&&row.lastSabaq&&React.createElement('span',{style:{fontSize:8,fontWeight:800,color:GOLD,background:"rgba(201,165,83,0.15)",borderRadius:4,padding:"1px 4px",flexShrink:0}},"★ LAST")
                       ,!absent&&row.dorDone&&React.createElement('span',{onClick:function(){updAM(_i,"dorParaDor",!rows[_i].dorParaDor);},title:"Para Dor",style:{fontSize:8,fontWeight:800,cursor:"pointer",flexShrink:0,borderRadius:4,padding:"1px 4px",color:row.dorParaDor?"#fff":"#9CA3AF",background:row.dorParaDor?"#2563EB":"transparent",border:"1px solid "+(row.dorParaDor?"#2563EB":"#E5E7EB")}},"PD")
                       ,!absent&&!isHafidh&&React.createElement('span',{onClick:function(){updAM(_i,"sabaqWeak",!rows[_i].sabaqWeak);},title:"Sabaq weak",style:{fontSize:8,fontWeight:800,cursor:"pointer",flexShrink:0,borderRadius:4,padding:"1px 4px",color:row.sabaqWeak?"#fff":"#9CA3AF",background:row.sabaqWeak?"#EA580C":"transparent",border:"1px solid "+(row.sabaqWeak?"#EA580C":"#E5E7EB")}},"WEAK")
+                      ,!absent&&!isHafidh&&React.createElement('span',{onClick:function(){updAM(_i,"sabaqLessLines",!rows[_i].sabaqLessLines);},title:"Sabaq less",style:{fontSize:8,fontWeight:800,cursor:"pointer",flexShrink:0,borderRadius:4,padding:"1px 4px",color:row.sabaqLessLines?"#fff":"#9CA3AF",background:row.sabaqLessLines?"#DC2626":"transparent",border:"1px solid "+(row.sabaqLessLines?"#DC2626":"#E5E7EB")}},"LESS")
                       ,React.createElement('span',{onClick:function(){updAM(_i,"cmOpen",!rows[_i].cmOpen);},title:"Comment",style:{fontSize:12,cursor:"pointer",flexShrink:0,opacity:row.comment?1:0.3}},"\uD83D\uDCAC")
                     )
                   )
@@ -7490,7 +7494,7 @@ function SabaqEntryPage({studentNames,records,dorRecords,setRecords,setDorRecord
                           border:isHafidh?"none":"1.5px solid "+(row.lastSabaq?GOLD:hasLines?"#16a34a":linesEnabled?"#D1D5DB":"#E5E7EB"),
                           display:"flex",alignItems:"center",justifyContent:"center",cursor:(linesEnabled&&!isHafidh)?"pointer":"default",
                           userSelect:"none",WebkitUserSelect:"none"}}
-                        ,!isHafidh&&React.createElement('span',{style:{fontSize:12,fontWeight:800,color:row.lastSabaq?GOLD:(hasLines&&linesNum<11)?"#DC2626":hasLines?"#15803d":linesEnabled?"#9CA3AF":"#D1D5DB",lineHeight:1}},hasLines?String(linesNum)+" L":"—")
+                        ,!isHafidh&&React.createElement('span',{style:{fontSize:12,fontWeight:800,color:row.lastSabaq?GOLD:hasLines?"#15803d":linesEnabled?"#9CA3AF":"#D1D5DB",lineHeight:1}},hasLines?String(linesNum)+" L":"—")
                       )
                   )
 
