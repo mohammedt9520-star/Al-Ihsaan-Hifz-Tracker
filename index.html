@@ -211,7 +211,7 @@ var _dp=null;window.addEventListener("beforeinstallprompt",function(e){e.prevent
 const defaultDorEntry={id:"",studentName:"",date:"",dor1Juz:"",dor1Quarter:"",dor1Mistakes:"",dor1Repeated:false,dor2Juz:"",dor2Quarter:"",dor2Mistakes:"",dor2Repeated:false,paraTest:false,paraTestJuz:"",paraTestTotalMistakes:"",paraTestResult:"Passed",paraDor:false};
 
 
-const APP_VERSION='hifz-20261210-090522';
+const APP_VERSION='hifz-20261218-071054';
 const SUPABASE_URL="https://yyfkoenhpotzcuwxpnsy.supabase.co";
 const SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl5ZmtvZW5ocG90emN1d3hwbnN5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAzMDM4NzgsImV4cCI6MjA5NTg3OTg3OH0.UDVDhOZgvtMcN89F1hz0725nmVJ7bCLW-BjUxhKZs4g";
 // ── SUPABASE LAYER ─────────────────────────────────────────────
@@ -1845,6 +1845,472 @@ function StatBox({label,value,color}){
   ));
 }
 
+// ═══════════════════════════════════════════════════════════════
+// VOICE ENTRY — speech parser (pure functions, no React)
+// Turns "Ibraheem 3 mistakes 12 lines Muhammad Danka 3 point 5 mistakes scrape 11 lines"
+// into one item per student.  Evening: "Ibraheem juz 5 quarter 2 one mistake ..."
+// ═══════════════════════════════════════════════════════════════
+var VC_NUMW={zero:0,nil:0,oh:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+// Words the recogniser often writes instead of a number — only trusted next to a keyword
+var VC_WEAK={to:2,too:2,tu:2,for:4,fore:4,won:1,ate:8,tree:3,free:3,fife:5};
+var VC_ORD={first:1,"1st":1,second:2,"2nd":2,third:3,"3rd":3,fourth:4,"4th":4,forth:4};
+var VC_FILLER={and:1,a:1,an:1,the:1,with:1,has:1,had:1,got:1,did:1,is:1,was:1,he:1,she:1,his:1,her:1,of:1,plus:1,then:1,next:1,also:1,okay:1,ok:1,um:1,uh:1,er:1,in:1,on:1,at:1,only:1,just:1,student:1,brother:1,sabaq:1,sabak:1,sabaqs:1,sabaki:1,sabbaq:1,boy:1,number:1,total:1,read:1,recited:1,"i":1,my:1,"it":1,so:1};
+var VC_KW={
+  mk:["mistake","mistakes","mistaken","mistook","mistaks","error","errors","mistaked"],
+  ln:["line","lines","lion","lions","lane","lanes","lined"],
+  scrape:["scrape","scrap","scraped","scrapes","scraping","scrapped","skrape","skrap","escape","scraps","scrapey"],
+  kaccha:["kaccha","kacha","kachha","kachcha","katcha","kutcha","kucha","kuchha","kachaa","cacha","catcha","kacher","kachar","kaccher","kachchha","kaccah","kuchcha","kutchha"],
+  absent:["absent","absence","abs","absents","apsent"],
+  juz:["juz","juzz","jus","juice","joos","jooz","jews","juiz","joose","jose","jozz","para","pera","parah","paara","parra","paras","juzu","juj"],
+  q:["quarter","quarters","quater","qtr","q","court","quota"],
+  half:["half","halves","have"],
+  zero:["clean","perfect","flawless","none","nothing"],
+  dor:["dor","door","dorr","doer","dore","dour","dora"]
+};
+var VC_KW_LOOKUP=(function(){var m={};Object.keys(VC_KW).forEach(function(k){VC_KW[k].forEach(function(w){m[w]=k;});});return m;})();
+var VC_FUZZY=[["scrape","scrape"],["kaccha","kaccha"],["absent","absent"],["mistakes","mk"]];
+
+function vcLev(a,b){
+  if(a===b)return 0;
+  var m=a.length,n=b.length;if(!m)return n;if(!n)return m;
+  var prev=[],cur=[],i,j;
+  for(j=0;j<=n;j++)prev[j]=j;
+  for(i=1;i<=m;i++){
+    cur[0]=i;
+    for(j=1;j<=n;j++){
+      cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a.charAt(i-1)===b.charAt(j-1)?0:1));
+    }
+    prev=cur.slice();
+  }
+  return prev[n];
+}
+// Rough sound-alike key so Muhammad/Mohammed, Ibraheem/Ibrahim etc. compare as near-equal
+function vcKey(w){
+  w=String(w||"").toLowerCase().replace(/[^a-z]/g,"");
+  w=w.replace(/ph/g,"f").replace(/kh/g,"k").replace(/gh/g,"g").replace(/dh/g,"d").replace(/th/g,"t")
+     .replace(/sh/g,"s").replace(/ck/g,"k").replace(/ch/g,"c").replace(/q/g,"k").replace(/c/g,"k")
+     .replace(/z/g,"s").replace(/w/g,"v")
+     .replace(/ee|ea|ie/g,"i").replace(/oo|ou/g,"u").replace(/aa/g,"a")
+     .replace(/[oy]/g,function(c){return c==="o"?"u":"i";}).replace(/e/g,"i")
+     .replace(/h/g,"").replace(/(.)\1+/g,"$1");
+  return w;
+}
+function vcSim(a,b){
+  if(!a||!b)return 0;
+  var d=vcLev(a,b),mx=Math.max(a.length,b.length);
+  return 1-d/mx;
+}
+
+// ── Lexer: text → token list ─────────────────────────────────
+function vcLex(text){
+  var s=String(text||"").toLowerCase()
+    .replace(/½/g," half ")
+    .replace(/(\d)\s*[.,]\s*(\d)/g,"$1.$2")        // "3 . 5" → "3.5"
+    .replace(/[^a-z0-9.\s']/g," ")
+    .replace(/(^|\s)\.+(?=\s|$)/g," ")               // stray dots
+    .replace(/\.(?=\s|$)/g," ")                      // sentence-ending dots
+    .replace(/'/g,"");
+  var w=s.split(/\s+/).filter(Boolean);
+  var out=[],i=0;
+  function numAt(j){ // returns {v,len} for a numeric run starting at j, or null
+    var t=w[j];if(t===undefined)return null;
+    if(/^\d+(\.\d+)?$/.test(t))return{v:parseFloat(t),len:1};
+    if(VC_NUMW.hasOwnProperty(t)){
+      var v=VC_NUMW[t],len=1;
+      if(v>=20&&v%10===0&&VC_NUMW.hasOwnProperty(w[j+1])&&VC_NUMW[w[j+1]]>=1&&VC_NUMW[w[j+1]]<=9){v+=VC_NUMW[w[j+1]];len=2;}
+      return{v:v,len:len};
+    }
+    return null;
+  }
+  while(i<w.length){
+    var t=w[i],nx=w[i+1];
+    // "point five" / "3 point 5"
+    var n=numAt(i);
+    if(n){
+      var v=n.v,len=n.len;
+      if(w[i+len]==="point"){
+        var f=numAt(i+len+1);
+        if(f&&f.v>=0&&f.v<10&&String(f.v).indexOf(".")===-1){v=parseFloat(v+"."+f.v);len+=1+f.len;}
+      } else if(w[i+len]==="and"&&(w[i+len+1]==="half"||(w[i+len+1]==="a"&&w[i+len+2]==="half"))){
+        v+=0.5;len+=(w[i+len+1]==="half")?2:3;
+      }
+      out.push({t:"num",v:v});i+=len;continue;
+    }
+    if(t==="point"&&numAt(i+1)){var f2=numAt(i+1);out.push({t:"num",v:parseFloat("0."+f2.v)});i+=1+f2.len;continue;}
+    // "half a mistake" / "half mistake"
+    if(t==="half"&&(/^mistake|^error/.test(nx||"")||(nx==="a"&&/^mistake|^error/.test(w[i+2]||"")))){out.push({t:"num",v:0.5});i++;continue;}
+    var m=/^q([1-4])$/.exec(t);
+    if(m){out.push({t:"kw",k:"q"});out.push({t:"num",v:parseInt(m[1],10)});i++;continue;}
+    m=/^(?:juz|para|jus)(\d{1,2})$/.exec(t);
+    if(m){out.push({t:"kw",k:"juz"});out.push({t:"num",v:parseInt(m[1],10)});i++;continue;}
+    if(t==="no"){
+      if(nx==="time"||nx==="times"){out.push({t:"kw",k:"notime"});i+=2;continue;}
+      out.push({t:"no"});i++;continue;
+    }
+    if(t==="notime"){out.push({t:"kw",k:"notime"});i++;continue;}
+    if(VC_ORD.hasOwnProperty(t)){out.push({t:"ord",v:VC_ORD[t]});i++;continue;}
+    if(VC_KW_LOOKUP.hasOwnProperty(t)){
+      var k=VC_KW_LOOKUP[t];
+      // "have"/"court"/"quota"/"q" only count as keywords in the right company
+      if(t==="have"&&!(out.length&&out[out.length-1].t==="ord")){out.push({t:"fill"});i++;continue;}
+      if((t==="court"||t==="quota")&&!(nx&&(VC_NUMW.hasOwnProperty(nx)||/^\d$/.test(nx)||VC_ORD.hasOwnProperty(nx)))&&!(out.length&&out[out.length-1].t==="ord")){out.push({t:"word",w:t});i++;continue;}
+      if(t==="nothing"||t==="none"){out.push({t:"kw",k:"zero"});i++;continue;}
+      out.push({t:"kw",k:k});i++;continue;
+    }
+    if(VC_WEAK.hasOwnProperty(t)){out.push({t:"wnum",v:VC_WEAK[t],w:t});i++;continue;}
+    if(VC_FILLER.hasOwnProperty(t)){out.push({t:"fill"});i++;continue;}
+    // fuzzy keyword (one letter off) for longer words
+    var fz=null;
+    if(t.length>=6){
+      for(var q=0;q<VC_FUZZY.length;q++){if(vcLev(t,VC_FUZZY[q][0])<=1){fz=VC_FUZZY[q][1];break;}}
+    }
+    if(fz){out.push({t:"kw",k:fz});i++;continue;}
+    out.push({t:"word",w:t});i++;
+  }
+  // Resolve weak numbers: keep only if next to a keyword
+  for(var x=0;x<out.length;x++){
+    if(out[x].t!=="wnum")continue;
+    var pv=out[x-1],nt=out[x+1];
+    var near=function(o){return o&&o.t==="kw"&&(o.k==="mk"||o.k==="ln"||o.k==="juz"||o.k==="q");};
+    if(near(pv)||near(nt))out[x]={t:"num",v:out[x].v};
+    else out[x]={t:"fill"};
+  }
+  return out.filter(function(o){return o.t!=="fill";});
+}
+
+// ── Split tokens into one segment per spoken name ────────────
+function vcSegments(toks){
+  var segs=[],cur=null,i=0;
+  while(i<toks.length){
+    if(toks[i].t==="word"){
+      var ws=[];
+      while(i<toks.length&&toks[i].t==="word"){ws.push(toks[i].w);i++;}
+      cur={chunk:ws.join(" "),words:ws,toks:[]};segs.push(cur);
+    } else {
+      if(cur)cur.toks.push(toks[i]);
+      i++;
+    }
+  }
+  return segs;
+}
+
+// ── Morning: Sabaq Para mistakes / scrape / kaccha / lines ───
+function vcParseAM(seg){
+  var r={mk:null,lines:null,scrape:false,kaccha:false,absent:false};
+  var T=seg.toks,bare=[];
+  function isKw(o,k){return o&&o.t==="kw"&&o.k===k;}
+  for(var i=0;i<T.length;i++){
+    var o=T[i];
+    if(o.t==="kw"){
+      if(o.k==="scrape")r.scrape=true;
+      else if(o.k==="kaccha")r.kaccha=true;
+      else if(o.k==="absent")r.absent=true;
+      else if(o.k==="zero"&&r.mk===null)r.mk=0;
+      else if(o.k==="dor"&&T[i+1]&&T[i+1].t==="num")i++;
+    } else if(o.t==="no"&&isKw(T[i+1],"mk")){
+      if(r.mk===null)r.mk=0;
+    } else if(o.t==="num"){
+      if(isKw(T[i+1],"mk")&&r.mk===null)r.mk=o.v;
+      else if(isKw(T[i+1],"ln")&&r.lines===null)r.lines=o.v;
+      else if(isKw(T[i-1],"mk")&&r.mk===null)r.mk=o.v;
+      else if(isKw(T[i-1],"ln")&&r.lines===null)r.lines=o.v;
+      else bare.push(o.v);
+    }
+  }
+  bare.forEach(function(v){
+    if(v>4.5&&r.lines===null)r.lines=v;
+    else if(v<=4.5&&r.mk===null)r.mk=v;
+    else if(r.lines===null)r.lines=v;
+  });
+  if(r.scrape&&r.mk===null)r.mk=3.5;
+  if(r.kaccha&&r.mk===null)r.mk=4;
+  return r;
+}
+
+// ── Evening: Dor 1 / Dor 2 — juz, quarter, mistakes, flags ───
+function vcParsePM(seg){
+  var r={absent:false,blocks:[]};
+  var T=seg.toks,cur=null;
+  function isKw(o,k){return o&&o.t==="kw"&&o.k===k;}
+  function nb(){cur={juz:null,q:null,mk:null,scrape:false,kaccha:false,notime:false};r.blocks.push(cur);return cur;}
+  function ensure(){return cur||nb();}
+  for(var i=0;i<T.length;i++){
+    var o=T[i];
+    if(o.t==="kw"){
+      if(o.k==="absent")r.absent=true;
+      else if(o.k==="juz"){
+        if(!cur||cur.juz!==null)nb();
+        if(T[i+1]&&T[i+1].t==="num"&&T[i+1].v>=1&&T[i+1].v<=30&&Math.floor(T[i+1].v)===T[i+1].v){cur.juz=T[i+1].v;i++;}
+      }
+      else if(o.k==="q"){
+        var c=ensure();
+        if(T[i+1]&&T[i+1].t==="num"&&T[i+1].v>=1&&T[i+1].v<=4){c.q=String(T[i+1].v);i++;}
+      }
+      else if(o.k==="half"){
+        var c2=ensure();
+        var prevOrd=T[i-1]&&T[i-1].t==="ord"?T[i-1].v:null;
+        var prevNum=T[i-1]&&T[i-1].t==="num"?T[i-1].v:null;
+        var which=prevOrd||prevNum;
+        if(which===2)c2.q="2nd Half";else if(which===1)c2.q="1st Half";
+      }
+      else if(o.k==="scrape"){var c3=ensure();c3.scrape=true;}
+      else if(o.k==="kaccha"){var c4=ensure();c4.kaccha=true;}
+      else if(o.k==="notime"){var c5=ensure();c5.notime=true;}
+      else if(o.k==="zero"){var c6=ensure();if(c6.mk===null)c6.mk=0;}
+      else if(o.k==="dor"&&T[i+1]&&T[i+1].t==="num")i++; // "dor 2" — the next juz starts block 2 anyway
+    } else if(o.t==="ord"){
+      if(isKw(T[i+1],"q")){var c7=ensure();c7.q=String(o.v);i++;}
+      // ordinal followed by half is read when we reach "half"
+    } else if(o.t==="no"&&isKw(T[i+1],"mk")){
+      var c8=ensure();if(c8.mk===null)c8.mk=0;
+    } else if(o.t==="num"){
+      var nxt=T[i+1],prv=T[i-1];
+      if(isKw(nxt,"half"))continue; // "1 half" handled at the half keyword
+      var c9=ensure();
+      if(isKw(nxt,"mk")&&c9.mk===null)c9.mk=o.v;
+      else if(isKw(prv,"mk")&&c9.mk===null)c9.mk=o.v;
+      else if(isKw(nxt,"juz")&&c9.juz===null)c9.juz=o.v;
+      else if(isKw(nxt,"q")&&c9.q===null&&o.v>=1&&o.v<=4)c9.q=String(o.v);
+      else {
+        // bare numbers fill in order: juz, quarter, mistakes
+        if(c9.juz===null&&o.v>=1&&o.v<=30&&Math.floor(o.v)===o.v)c9.juz=o.v;
+        else if(c9.q===null&&o.v>=1&&o.v<=4&&Math.floor(o.v)===o.v)c9.q=String(o.v);
+        else if(c9.mk===null)c9.mk=o.v;
+      }
+    }
+  }
+  r.blocks.forEach(function(b){
+    if(b.scrape&&b.mk===null)b.mk=3.5;
+    if(b.kaccha&&b.mk===null)b.mk=4;
+  });
+  return r;
+}
+
+// ── Match a spoken name chunk against the class roster ───────
+function vcMatchName(words,roster,usedSet){
+  var sp=words.map(vcKey).filter(Boolean);
+  if(!sp.length)return{name:"",score:0,ambiguous:false};
+  var cands=[];
+  roster.forEach(function(full){
+    var st=String(full).split(/\s+/).map(vcKey).filter(Boolean);
+    if(!st.length)return;
+    var used={},S=0;
+    sp.forEach(function(s){
+      var best=0,bi=-1;
+      st.forEach(function(k,ix){if(used[ix])return;var v=vcSim(s,k);if(v>best){best=v;bi=ix;}});
+      if(best>=0.6){S+=best;used[bi]=true;}
+    });
+    var score=(S/sp.length)*0.7+(S/st.length)*0.3;
+    cands.push({name:full,score:score});
+  });
+  cands.sort(function(a,b){return b.score-a.score;});
+  var top=cands[0];
+  if(!top||top.score<0.5)return{name:"",score:top?top.score:0,ambiguous:false};
+  var ties=cands.filter(function(c){return top.score-c.score<0.04;});
+  var pick=top;
+  if(ties.length>1){
+    var unused=ties.filter(function(c){return !(usedSet&&usedSet[c.name]);});
+    if(unused.length)pick=unused[0];
+  }
+  return{name:pick.name,score:pick.score,ambiguous:ties.length>1};
+}
+
+// Full pipeline: transcript → list of review items
+function vcParse(text,mode,roster){
+  var segs=vcSegments(vcLex(text));
+  var used={},items=[];
+  segs.forEach(function(seg,ix){
+    var m=vcMatchName(seg.words,roster,used);
+    if(m.name)used[m.name]=true;
+    var base={key:ix+"-"+Date.now(),heard:seg.chunk,student:m.name,ambiguous:m.ambiguous};
+    if(mode==="am"){
+      var a=vcParseAM(seg);
+      items.push(Object.assign(base,a));
+    } else {
+      var p=vcParsePM(seg);
+      items.push(Object.assign(base,{absent:p.absent,d1:p.blocks[0]||null,d2:p.blocks[1]||null,extra:Math.max(0,p.blocks.length-2)}));
+    }
+  });
+  return items;
+}
+
+// ── Voice entry panel (shared by Morning and Evening pages) ──
+// mode "am": per student → mistakes / scrape / kaccha / lines / absent
+// mode "pm": per student → Dor 1 + Dor 2 (juz, quarter, mistakes, flags) / absent
+function VoiceEntryModal({mode,students,hafidh,clsLabel,onApply,onClose}){
+  var SR=(typeof window!=="undefined")&&(window.SpeechRecognition||window.webkitSpeechRecognition);
+  var isAM=mode==="am";
+  var _t=React.useState(""),text=_t[0],setText=_t[1];
+  var _i=React.useState(""),interim=_i[0],setInterim=_i[1];
+  var _l=React.useState(false),listening=_l[0],setListening=_l[1];
+  var _it=React.useState(null),items=_it[0],setItems=_it[1];
+  var _e=React.useState(""),err=_e[0],setErr=_e[1];
+  var recRef=React.useRef(null),wantRef=React.useRef(false),baseRef=React.useRef(""),textRef=React.useRef("");
+  textRef.current=text;
+
+  function parseNow(t){
+    var out=vcParse(t,mode,students);
+    setItems(out);
+  }
+  function stopListening(){
+    wantRef.current=false;
+    try{if(recRef.current)recRef.current.stop();}catch(e){}
+  }
+  function startListening(){
+    if(!SR){setErr("This browser has no built-in speech recognition. Use Chrome (Android/desktop) or Safari, or tap the microphone on your keyboard while the box below is selected.");return;}
+    setErr("");
+    wantRef.current=true;
+    baseRef.current=textRef.current.trim();
+    launch();
+  }
+  function launch(){
+    var r=new SR();
+    r.lang="en-GB";r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
+    r.onstart=function(){setListening(true);};
+    r.onresult=function(e){
+      var fin="",tmp="";
+      for(var k=0;k<e.results.length;k++){
+        var tr=e.results[k][0].transcript;
+        if(e.results[k].isFinal)fin+=tr+" ";else tmp+=tr;
+      }
+      setText((baseRef.current+" "+fin).replace(/\s+/g," ").trim());
+      setInterim(tmp);
+    };
+    r.onerror=function(e){
+      if(e.error==="not-allowed"||e.error==="service-not-allowed"){
+        wantRef.current=false;
+        setErr("Microphone is blocked. Allow microphone access for this site in your browser settings, then try again.");
+      } else if(e.error==="network"){
+        wantRef.current=false;
+        setErr("Speech recognition needs an internet connection.");
+      } else if(e.error==="audio-capture"){
+        wantRef.current=false;
+        setErr("No microphone found.");
+      } else if(e.error!=="no-speech"&&e.error!=="aborted"){
+        wantRef.current=false;
+        setErr("Speech recognition stopped ("+e.error+"). You can still type or paste the text below.");
+      }
+    };
+    r.onend=function(){
+      setInterim("");
+      if(wantRef.current){ // browsers stop after a pause — carry on automatically
+        baseRef.current=textRef.current.trim();
+        setTimeout(function(){if(wantRef.current){try{launch();}catch(x){wantRef.current=false;setListening(false);}}},250);
+        return;
+      }
+      setListening(false);
+      parseNow(textRef.current);
+    };
+    recRef.current=r;
+    try{r.start();}catch(x){wantRef.current=false;setListening(false);}
+  }
+  React.useEffect(function(){return function(){wantRef.current=false;try{if(recRef.current){recRef.current.onend=null;recRef.current.abort();}}catch(e){}};},[]);
+
+  function upd(ix,patch){setItems(function(prev){var n=prev.slice();n[ix]=Object.assign({},n[ix],patch);return n;});}
+  function updBlock(ix,b,patch){
+    setItems(function(prev){
+      var n=prev.slice();var cur=n[ix][b]||{juz:null,q:null,mk:null,scrape:false,kaccha:false,notime:false};
+      n[ix]=Object.assign({},n[ix]);n[ix][b]=Object.assign({},cur,patch);return n;
+    });
+  }
+  function del(ix){setItems(function(prev){return prev.filter(function(_,j){return j!==ix;});});}
+
+  var MK=[];for(var m=0;m<=(isAM?4.5:10);m+=0.5)MK.push(m);
+  var chipBase={padding:"5px 10px",borderRadius:8,fontSize:11,fontWeight:700,cursor:"pointer"};
+  function chip(on,label,color,onClick){
+    return React.createElement('button',{key:label,onClick:onClick,style:Object.assign({},chipBase,{border:"1.5px solid "+(on?color:"#E5E7EB"),background:on?color:"#fff",color:on?"#fff":"#6b7280"})},label);
+  }
+  var selSt={border:"1.5px solid #E5E7EB",borderRadius:8,padding:"6px 4px",fontSize:12,background:"#fff",outline:"none",minWidth:0};
+  function mkSelect(val,onChange){
+    return React.createElement('select',{value:val===null||val===undefined?"":String(val),onChange:function(e){onChange(e.target.value===""?null:parseFloat(e.target.value));},style:Object.assign({},selSt,{flex:1})}
+      ,React.createElement('option',{value:""},"Mistakes —")
+      ,MK.map(function(v){return React.createElement('option',{key:v,value:String(v)},v+" mistake"+(v===1?"":"s"));}));
+  }
+  function blockEditor(ix,b,label,accent,blk){
+    var q=blk||{juz:null,q:null,mk:null,scrape:false,kaccha:false,notime:false};
+    var incomplete=blk&&(!q.juz||!q.q||(q.mk===null&&!q.notime));
+    return React.createElement('div',{style:{borderLeft:"3px solid "+accent,paddingLeft:8,marginTop:8,background:incomplete?"#FFFBEB":"transparent",borderRadius:4}}
+      ,React.createElement('div',{style:{fontSize:10,fontWeight:800,color:accent,letterSpacing:"0.5px",marginBottom:5,display:"flex",justifyContent:"space-between"}}
+        ,React.createElement('span',null,label)
+        ,blk&&b==="d2"?React.createElement('button',{onClick:function(){upd(ix,{d2:null});},style:{border:"none",background:"transparent",color:"#9CA3AF",fontSize:11,cursor:"pointer"}},"remove"):null)
+      ,React.createElement('div',{style:{display:"flex",gap:6,marginBottom:6}}
+        ,React.createElement('select',{value:q.juz||"",onChange:function(e){updBlock(ix,b,{juz:e.target.value?parseInt(e.target.value,10):null});},style:Object.assign({},selSt,{flex:1})}
+          ,React.createElement('option',{value:""},"Juz —")
+          ,JUZ_OPTIONS.map(function(j){return React.createElement('option',{key:j,value:String(j)},"Juz "+j);}))
+        ,React.createElement('select',{value:q.q||"",onChange:function(e){updBlock(ix,b,{q:e.target.value||null});},style:Object.assign({},selSt,{flex:1})}
+          ,React.createElement('option',{value:""},"Quarter —")
+          ,[["1","Q1"],["2","Q2"],["3","Q3"],["4","Q4"],["1st Half","1st Half"],["2nd Half","2nd Half"]].map(function(o){return React.createElement('option',{key:o[0],value:o[0]},o[1]);}))
+        ,mkSelect(q.mk,function(v){updBlock(ix,b,{mk:v});}))
+      ,React.createElement('div',{style:{display:"flex",gap:6,flexWrap:"wrap"}}
+        ,chip(q.scrape,"Scrape","#D97706",function(){updBlock(ix,b,{scrape:!q.scrape,kaccha:false,mk:(!q.scrape&&q.mk===null)?3.5:q.mk});})
+        ,chip(q.kaccha,"Kaccha","#DC2626",function(){updBlock(ix,b,{kaccha:!q.kaccha,scrape:false,mk:(!q.kaccha&&q.mk===null)?4:q.mk});})
+        ,chip(q.notime,"No Time","#6B7280",function(){updBlock(ix,b,{notime:!q.notime});})));
+  }
+
+  function card(it,ix){
+    var unmatched=!it.student;
+    var hz=isAM&&hafidh&&it.student&&hafidh.has(it.student);
+    var border=unmatched?"#DC2626":it.ambiguous?"#D97706":"#E5E7EB";
+    return React.createElement('div',{key:it.key,style:{background:"#fff",border:"1.5px solid "+border,borderRadius:12,padding:"10px 12px",marginBottom:8}}
+      ,React.createElement('div',{style:{display:"flex",gap:8,alignItems:"center"}}
+        ,React.createElement('select',{value:it.student||"",onChange:function(e){upd(ix,{student:e.target.value,ambiguous:false});},style:Object.assign({},selSt,{flex:1,fontSize:14,fontWeight:700,padding:"8px 6px"})}
+          ,React.createElement('option',{value:""},"— pick student —")
+          ,students.map(function(n){return React.createElement('option',{key:n,value:n},n);}))
+        ,React.createElement('button',{onClick:function(){del(ix);},style:{border:"none",background:"transparent",color:"#9CA3AF",fontSize:18,cursor:"pointer",padding:"0 4px"}},"\u2715"))
+      ,React.createElement('div',{style:{fontSize:10.5,color:unmatched?"#DC2626":it.ambiguous?"#B45309":"#9CA3AF",marginTop:3}}
+        ,unmatched?("Heard \u201C"+it.heard+"\u201D \u2014 pick the student"):it.ambiguous?("Heard \u201C"+it.heard+"\u201D \u2014 several names sound alike, check this one"):("Heard \u201C"+it.heard+"\u201D"))
+      ,React.createElement('div',{style:{marginTop:6}}
+        ,chip(it.absent,"Absent","#6B7280",function(){upd(ix,{absent:!it.absent});}))
+      ,it.absent?null
+        :isAM
+          ?(hz
+            ?React.createElement('div',{style:{fontSize:11,color:"#9CA3AF",marginTop:6}},"Hafidh \u2014 no Sabaq Para to record here.")
+            :React.createElement('div',{style:{marginTop:8}}
+              ,React.createElement('div',{style:{display:"flex",gap:6,alignItems:"center",marginBottom:6}}
+                ,mkSelect(it.mk,function(v){upd(ix,{mk:v});})
+                ,React.createElement('input',{type:"number",inputMode:"numeric",min:"0",placeholder:"Lines",value:it.lines===null||it.lines===undefined?"":it.lines,onChange:function(e){upd(ix,{lines:e.target.value===""?null:parseInt(e.target.value,10)});},style:Object.assign({},selSt,{width:70,textAlign:"center"})}))
+              ,React.createElement('div',{style:{display:"flex",gap:6}}
+                ,chip(it.scrape,"Scrape","#D97706",function(){upd(ix,{scrape:!it.scrape,kaccha:false,mk:(!it.scrape&&it.mk===null)?3.5:it.mk});})
+                ,chip(it.kaccha,"Kaccha","#DC2626",function(){upd(ix,{kaccha:!it.kaccha,scrape:false,mk:(!it.kaccha&&it.mk===null)?4:it.mk});}))))
+          :React.createElement('div',null
+              ,blockEditor(ix,"d1","DOR 1","#4F46E5",it.d1||{juz:null,q:null,mk:null,scrape:false,kaccha:false,notime:false})
+              ,it.d2?blockEditor(ix,"d2","DOR 2","#7C3AED",it.d2)
+                :React.createElement('button',{onClick:function(){upd(ix,{d2:{juz:null,q:null,mk:null,scrape:false,kaccha:false,notime:false}});},style:{marginTop:8,border:"1.5px dashed #C4B5FD",background:"transparent",color:"#7C3AED",borderRadius:8,padding:"5px 10px",fontSize:11,fontWeight:700,cursor:"pointer"}},"+ Dor 2")
+              ,it.extra>0?React.createElement('div',{style:{fontSize:10.5,color:"#B45309",marginTop:6}},"Heard "+(it.extra)+" more Dor than fits \u2014 only Dor 1 and Dor 2 are kept."):null));
+  }
+
+  var ready=(items||[]).filter(function(x){return x.student;});
+  var missing=(items||[]).length-ready.length;
+  var heardNames={};ready.forEach(function(x){heardNames[x.student]=true;});
+  var notHeard=students.filter(function(n){return !heardNames[n];});
+  var example=isAM
+    ?"\u201CIbraheem 3 mistakes 12 lines. Muhammad Danka 3 point 5 mistakes scrape 11 lines.\u201D"
+    :"\u201CIbraheem juz 5 quarter 2, 1 mistake. Juz 6 first half, 3 point 5 mistakes scrape.\u201D";
+
+  return React.createElement('div',{style:{position:"fixed",inset:0,background:"rgba(15,23,42,0.55)",zIndex:3000,display:"flex",alignItems:"flex-start",justifyContent:"center",overflowY:"auto",padding:"16px 10px"},onClick:function(){if(!listening)onClose();}}
+    ,React.createElement('div',{style:{background:"#FAF8F3",borderRadius:18,maxWidth:560,width:"100%",padding:"16px 14px 14px",boxShadow:"0 20px 50px rgba(0,0,0,0.35)"},onClick:function(e){e.stopPropagation();}}
+      ,React.createElement('div',{style:{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:6}}
+        ,React.createElement('div',{style:{fontSize:16,fontWeight:800,color:"#1a1f2e"}},"\uD83C\uDFA4 Speak "+(isAM?"Morning":"Evening")+" Records")
+        ,React.createElement('button',{onClick:function(){stopListening();onClose();},style:{border:"none",background:"transparent",color:"#6b7280",fontSize:13,fontWeight:700,cursor:"pointer"}},"\u2715 Close"))
+      ,React.createElement('div',{style:{fontSize:11.5,color:"#6b7280",marginBottom:10,lineHeight:1.5}},clsLabel+" \u00B7 Say each student\u2019s name then their result, one after another. Example: "+example)
+      ,React.createElement('button',{onClick:listening?stopListening:startListening,style:{width:"100%",height:54,borderRadius:14,border:"none",cursor:"pointer",fontSize:15,fontWeight:800,color:"#fff",background:listening?"linear-gradient(135deg,#DC2626,#EF4444)":"linear-gradient(135deg,#0d6b5e,#1a8a7a)",boxShadow:"0 4px 12px rgba(0,0,0,0.2)"}}
+        ,listening?"\u23F9 Stop & understand":"\uD83C\uDFA4 Start speaking")
+      ,err?React.createElement('div',{style:{marginTop:8,fontSize:12,color:"#B91C1C",background:"#FEF2F2",borderRadius:8,padding:"8px 10px"}},err):null
+      ,React.createElement('div',{style:{fontSize:10.5,fontWeight:800,color:"#9CA3AF",letterSpacing:"0.5px",margin:"12px 0 4px"}},"WHAT WAS HEARD (you can edit this text)")
+      ,React.createElement('textarea',{value:text+(interim?" "+interim:""),readOnly:listening,onChange:function(e){setText(e.target.value);},rows:4,placeholder:"Tap Start speaking \u2014 or type / use your keyboard\u2019s microphone here",style:{width:"100%",boxSizing:"border-box",border:"1.5px solid "+(listening?"#DC2626":"#E5E7EB"),borderRadius:10,padding:"9px 10px",fontSize:14,fontFamily:"inherit",outline:"none",resize:"vertical",background:"#fff"}})
+      ,!listening&&text.trim()?React.createElement('button',{onClick:function(){parseNow(text);},style:{marginTop:6,width:"100%",height:40,borderRadius:10,border:"1.5px solid #0d6b5e",background:"#fff",color:"#0d6b5e",fontWeight:800,fontSize:13,cursor:"pointer"}},items?"\u21BB Re-read the text above":"Understand this text"):null
+      ,items?React.createElement('div',{style:{marginTop:12}}
+        ,React.createElement('div',{style:{fontSize:10.5,fontWeight:800,color:"#9CA3AF",letterSpacing:"0.5px",marginBottom:6}},"CHECK & FIX \u2014 "+items.length+" student"+(items.length===1?"":"s")+" heard")
+        ,items.length===0?React.createElement('div',{style:{fontSize:12,color:"#9CA3AF",padding:"10px 0"}},"Nothing recognised yet. Say a student\u2019s name followed by their result."):null
+        ,items.map(card)
+        ,notHeard.length>0&&items.length>0?React.createElement('div',{style:{fontSize:11,color:"#9CA3AF",margin:"4px 0 10px",lineHeight:1.5}},"Not mentioned ("+notHeard.length+"): "+notHeard.map(shortName).join(", ")):null
+        ,missing>0?React.createElement('div',{style:{fontSize:12,color:"#B91C1C",marginBottom:8}},missing+" card"+(missing===1?"":"s")+" without a student will be skipped."):null
+        ,React.createElement('div',{style:{display:"flex",gap:8}}
+          ,React.createElement('button',{disabled:ready.length===0,onClick:function(){onApply(ready,false);},style:{flex:1,height:48,borderRadius:12,border:"1.5px solid #0d6b5e",background:"#fff",color:ready.length?"#0d6b5e":"#9CA3AF",fontWeight:800,fontSize:13,cursor:ready.length?"pointer":"default"}},"Fill in sheet")
+          ,React.createElement('button',{disabled:ready.length===0,onClick:function(){onApply(ready,true);},style:{flex:1.2,height:48,borderRadius:12,border:"none",background:ready.length?"linear-gradient(135deg,#0d6b5e,#1a8a7a)":"#D1D5DB",color:"#fff",fontWeight:800,fontSize:13,cursor:ready.length?"pointer":"default"}},"Fill in & Save")))
+        :null));
+}
+
 // DOR ENTRY PAGE
 
 function DorEntryPage({studentNames,dorRecords,setDorRecords,records,yearPlan,registerData,setRegisterData,syncNow}){
@@ -1888,11 +2354,41 @@ function DorEntryPage({studentNames,dorRecords,setDorRecords,records,yearPlan,re
   const [rows,setRows]=React.useState(()=>getClassStudents("HIFZ CLASS A").map(n=>initEV(n,"HIFZ CLASS A",today)));
   const [queueIdx,setQueueIdx]=React.useState(null);
   const [status,setStatus]=React.useState("");
+  const [voiceOpen,setVoiceOpen]=React.useState(false);
+  const [saveAfterVoice,setSaveAfterVoice]=React.useState(false);
 
   React.useEffect(()=>{
     setRows(getClassStudents(cls).map(n=>initEV(n,cls,date)));
     setQueueIdx(null);
   },[cls,date]);
+
+  // Voice entry → fill the sheet (still fully editable), optionally save straight away
+  function applyVoice(items,andSave){
+    items.forEach(it=>{
+      const idx=rows.findIndex(r=>r.name===it.student);
+      if(idx<0)return;
+      if(it.absent){if(!rows[idx].absent)updRow(idx,"absent",true);return;}
+      if(rows[idx].absent)updRow(idx,"absent",false);
+    });
+    setRows(prev=>prev.map(row=>{
+      let it=null;items.forEach(x=>{if(x.student===row.name)it=x;});
+      if(!it||it.absent)return row;
+      const n={...row,absent:false};
+      [["d1",it.d1],["d2",it.d2]].forEach(([p,b])=>{
+        if(!b)return;
+        if(b.juz)n[p+"Juz"]=String(b.juz);
+        if(b.q)n[p+"Quarter"]=normQuarter(b.q);
+        n[p+"Scrape"]=!!b.scrape;n[p+"Kaccha"]=!!b.kaccha;n[p+"NoTime"]=!!b.notime;
+        if(b.mk!==null&&b.mk!==undefined)n[p+"Mistakes"]=String(b.mk);
+        if(p==="d2")n.d2Exempt=false;
+      });
+      return n;
+    }));
+    setVoiceOpen(false);
+    if(andSave)setSaveAfterVoice(true);
+    else showToast("Filled in "+items.length+" student"+(items.length===1?"":"s")+" \u2014 check, then tap Save","success",3500);
+  }
+  React.useEffect(()=>{if(saveAfterVoice){setSaveAfterVoice(false);saveEvening();}},[saveAfterVoice]);
 
   function updRow(i,f,v){
     const name=rows[i]&&rows[i].name;
@@ -2042,6 +2538,11 @@ function DorEntryPage({studentNames,dorRecords,setDorRecords,records,yearPlan,re
               borderRadius:14,fontSize:14,fontWeight:"800",letterSpacing:"0.4px",
               boxShadow:"0 4px 12px rgba(79,70,229,0.35)",marginBottom:8}
           },"Enter Evening Record"),
+          React.createElement('button',{
+            onClick:()=>setVoiceOpen(true),
+            style:{width:"100%",height:46,border:"1.5px solid #0d6b5e",cursor:"pointer",background:"#fff",color:"#0d6b5e",
+              borderRadius:14,fontSize:14,fontWeight:"800",letterSpacing:"0.3px",marginBottom:8}
+          },"\uD83C\uDFA4 Speak Records"),
           React.createElement('div',{style:{textAlign:"center",color:"#9CA3AF",fontSize:11,fontWeight:"600",marginBottom:8}},
             doneCnt+" / "+students.length+" entered"),
 
@@ -2109,6 +2610,8 @@ function DorEntryPage({studentNames,dorRecords,setDorRecords,records,yearPlan,re
 
           React.createElement(SaveBar,{onClick:saveEvening,label:"Save Evening Records",color:"linear-gradient(135deg,#4F46E5,#6366F1)"})
         ),
+
+    voiceOpen&&React.createElement(VoiceEntryModal,{mode:"pm",students:students,hafidh:null,clsLabel:clsName(cls),onApply:applyVoice,onClose:()=>setVoiceOpen(false)}),
 
     /* Queue overlay */
     queueIdx!==null&&q&&React.createElement('div',{style:{position:"fixed",top:0,left:0,right:0,bottom:0,background:"rgba(15,23,42,0.55)",zIndex:1000,display:"flex",alignItems:"flex-start",justifyContent:"center",overflowY:"auto",padding:"24px 12px"}},
@@ -6373,6 +6876,8 @@ function SabaqEntryPage({studentNames,records,dorRecords,setRecords,setDorRecord
   const [amRows,setAmRows] = React.useState(()=>getClassStudents(cls).map(initAM));
   
   const [status,setStatus] = React.useState("");
+  const [voiceOpen,setVoiceOpen] = React.useState(false);
+  const [saveAfterVoice,setSaveAfterVoice] = React.useState(false);
   const [numpadFor,setNumpadFor] = React.useState(null); // row index for numpad popup
   const _lpTimer = React.useRef(null); // long-press timer ref
 
@@ -6406,6 +6911,30 @@ function SabaqEntryPage({studentNames,records,dorRecords,setRecords,setDorRecord
       return n;
     });
   }
+
+  // Voice entry → fill the sheet (still fully editable), optionally save straight away
+  function applyVoice(items,andSave){
+    const hz=hafidhStudents||new Set();
+    setAmRows(prev=>prev.map(row=>{
+      let it=null;items.forEach(x=>{if(x.student===row.name)it=x;});
+      if(!it)return row;
+      if(it.absent)return{...row,absent:true,spMistakes:"",spScrape:false,spKaccha:false,
+        sp2Done:false,sp2Mistakes:"",sp2Scrape:false,sp2Kaccha:false,
+        sabaqLines:"",sabaqWeak:false,sabaqLessLines:false,dorDone:false};
+      const n={...row,absent:false};
+      if(hz.has(row.name))return n;
+      const clr={sp2Done:false,sp2Mistakes:"",sp2Scrape:false,sp2Kaccha:false};
+      if(it.kaccha)Object.assign(n,{spMistakes:String(it.mk!==null&&it.mk!==undefined?it.mk:4),spScrape:false,spKaccha:true,sp2Done:true,sp2Mistakes:"0",sp2Scrape:false,sp2Kaccha:false});
+      else if(it.scrape)Object.assign(n,clr,{spMistakes:String(it.mk!==null&&it.mk!==undefined?it.mk:3.5),spScrape:true,spKaccha:false});
+      else if(it.mk!==null&&it.mk!==undefined)Object.assign(n,clr,{spMistakes:String(it.mk),spScrape:false,spKaccha:false});
+      if(it.lines>0)n.sabaqLines=String(it.lines);
+      return n;
+    }));
+    setVoiceOpen(false);
+    if(andSave)setSaveAfterVoice(true);
+    else showToast("Filled in "+items.length+" student"+(items.length===1?"":"s")+" \u2014 check, then tap Save","success",3500);
+  }
+  React.useEffect(()=>{if(saveAfterVoice){setSaveAfterVoice(false);saveAM();}},[saveAfterVoice]);
 
   const QUARTERS=["Q1","Q2","Q3","Q4","1st Half","2nd Half","Random Test"];
   const MK_OPTS=[];for(let m=0;m<=10;m+=0.5)MK_OPTS.push(m);
@@ -6599,6 +7128,9 @@ function SabaqEntryPage({studentNames,records,dorRecords,setRecords,setDorRecord
 
   return React.createElement('div',{style:{paddingBottom:80}}
 
+    // Voice entry panel
+    ,voiceOpen&&React.createElement(VoiceEntryModal,{mode:"am",students:students,hafidh:_hafidhSet,clsLabel:clsName(cls),onApply:applyVoice,onClose:function(){setVoiceOpen(false);}})
+
     // Numpad popup
     ,numpadFor!==null&&React.createElement(NumpadPopup,{
       rowIdx:numpadFor,
@@ -6612,6 +7144,7 @@ function SabaqEntryPage({studentNames,records,dorRecords,setRecords,setDorRecord
       ,React.createElement(PageTitle,{title:isAM?"☀️ AM Session":"🌙 PM Session",sub:isAM?"Sabaq Para · Sabaq":"Dor"})
       ,React.createElement(DatePill,{value:date,onChange:setDate,planDates:getPlanDates(yearPlan||[],cls,"morning")})
       ,React.createElement(ClassPills,{value:cls,onChange:setCls})
+      ,isAM&&students.length>0&&React.createElement('button',{onClick:function(){setVoiceOpen(true);},style:{width:"100%",height:42,marginTop:8,borderRadius:10,border:"1.5px solid #0d6b5e",background:"#fff",color:"#0d6b5e",fontSize:13,fontWeight:800,cursor:"pointer"}},"\uD83C\uDFA4 Speak Records")
       ,React.createElement('div',{style:{display:"flex",gap:6,marginTop:8}}
         ,["am","pm"].map(function(t){return React.createElement('button',{key:t,onClick:function(){setTab(t);},style:{flex:1,padding:"7px",borderRadius:8,border:"none",cursor:"pointer",fontSize:12,fontWeight:700,background:tab===t?GOLD:"#F3F4F6",color:tab===t?"#1b1200":MUTED}},t==="am"?"☀️ AM":"🌙 PM");})
       )
