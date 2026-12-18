@@ -211,7 +211,7 @@ var _dp=null;window.addEventListener("beforeinstallprompt",function(e){e.prevent
 const defaultDorEntry={id:"",studentName:"",date:"",dor1Juz:"",dor1Quarter:"",dor1Mistakes:"",dor1Repeated:false,dor2Juz:"",dor2Quarter:"",dor2Mistakes:"",dor2Repeated:false,paraTest:false,paraTestJuz:"",paraTestTotalMistakes:"",paraTestResult:"Passed",paraDor:false};
 
 
-const APP_VERSION='hifz-20261218-080559';
+const APP_VERSION='hifz-20261218-080938';
 const SUPABASE_URL="https://yyfkoenhpotzcuwxpnsy.supabase.co";
 const SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl5ZmtvZW5ocG90emN1d3hwbnN5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAzMDM4NzgsImV4cCI6MjA5NTg3OTg3OH0.UDVDhOZgvtMcN89F1hz0725nmVJ7bCLW-BjUxhKZs4g";
 // ── SUPABASE LAYER ─────────────────────────────────────────────
@@ -1367,12 +1367,12 @@ function downloadBlob(blob,filename){
   setTimeout(function(){URL.revokeObjectURL(url);},5000);
 }
 
-function sbMapSabaqOut(r){return{id:r.id||uid(),name:r.name,class:r.class,from_page:r.fromPage||"",to_page:r.toPage||"",total_full_sides:r.totalFullSides||"",plus_lines:r.plusLines||"",absences:r.absences||"",para_dor_mornings:r.paraDorMornings||"",total_days_of_sabaq:r.totalDaysOfSabaq||"",date_from:r.dateFrom||"",date_to:r.dateTo||"",target_given:r.targetGiven||13,upcoming_target:r.upcomingTarget||13,parent_email1:r.parentEmail1||"",parent_email2:r.parentEmail2||"",father_phone:r.fatherPhone||"",mother_phone:r.motherPhone||"",unique_id:r.uniqueId||"",weak_sabaq_instances:r.weakSabaqInstances||"N/A",weak_dor_instances:r.weakDorInstances||"N/A",teacher_comments:r.teacherComments||"",behaviour:r.behaviour||5,evening_possible_days:r.eveningPossibleDays||"",evening_absences:r.eveningAbsences||"",is_hafidh:r.isHafidh||false,is_student_profile:r.isStudentProfile||false,student_no:(r.studentNo===""||r.studentNo==null||isNaN(parseInt(r.studentNo,10)))?null:parseInt(r.studentNo,10),initials:r.initials||"",updated_at:new Date().toISOString()};}
-function sbMapSabaqIn(r){return{id:r.id,name:r.name,class:r.class,fromPage:r.from_page||"",toPage:r.to_page||"",totalFullSides:r.total_full_sides||"",plusLines:r.plus_lines||"",absences:r.absences||"",paraDorMornings:r.para_dor_mornings||"",totalDaysOfSabaq:r.total_days_of_sabaq||"",dateFrom:r.date_from||"",dateTo:r.date_to||"",targetGiven:r.target_given||13,upcomingTarget:r.upcoming_target||13,parentEmail1:r.parent_email1||"",parentEmail2:r.parent_email2||"",fatherPhone:r.father_phone||"",motherPhone:r.mother_phone||"",uniqueId:r.unique_id||"",weakSabaqInstances:r.weak_sabaq_instances||"N/A",weakDorInstances:r.weak_dor_instances||"N/A",teacherComments:r.teacher_comments||"",behaviour:r.behaviour||5,eveningPossibleDays:r.evening_possible_days||"",eveningAbsences:r.evening_absences||"",isHafidh:r.is_hafidh||false,isStudentProfile:r.is_student_profile||false,studentNo:(r.student_no===null||r.student_no===undefined)?"":r.student_no,initials:r.initials||""};}
+function sbMapSabaqOut(r){return{id:r.id||uid(),name:r.name,class:r.class,from_page:r.fromPage||"",to_page:r.toPage||"",total_full_sides:r.totalFullSides||"",plus_lines:r.plusLines||"",absences:r.absences||"",para_dor_mornings:r.paraDorMornings||"",total_days_of_sabaq:r.totalDaysOfSabaq||"",date_from:r.dateFrom||"",date_to:r.dateTo||"",target_given:r.targetGiven||13,upcoming_target:r.upcomingTarget||13,parent_email1:r.parentEmail1||"",parent_email2:r.parentEmail2||"",father_phone:r.fatherPhone||"",mother_phone:r.motherPhone||"",unique_id:r.uniqueId||"",weak_sabaq_instances:r.weakSabaqInstances||"N/A",weak_dor_instances:r.weakDorInstances||"N/A",teacher_comments:r.teacherComments||"",behaviour:r.behaviour||5,evening_possible_days:r.eveningPossibleDays||"",evening_absences:r.eveningAbsences||"",is_hafidh:r.isHafidh||false,is_student_profile:r.isStudentProfile||false,updated_at:new Date().toISOString()};}
+function sbMapSabaqIn(r){return{id:r.id,name:r.name,class:r.class,fromPage:r.from_page||"",toPage:r.to_page||"",totalFullSides:r.total_full_sides||"",plusLines:r.plus_lines||"",absences:r.absences||"",paraDorMornings:r.para_dor_mornings||"",totalDaysOfSabaq:r.total_days_of_sabaq||"",dateFrom:r.date_from||"",dateTo:r.date_to||"",targetGiven:r.target_given||13,upcomingTarget:r.upcoming_target||13,parentEmail1:r.parent_email1||"",parentEmail2:r.parent_email2||"",fatherPhone:r.father_phone||"",motherPhone:r.mother_phone||"",uniqueId:r.unique_id||"",weakSabaqInstances:r.weak_sabaq_instances||"N/A",weakDorInstances:r.weak_dor_instances||"N/A",teacherComments:r.teacher_comments||"",behaviour:r.behaviour||5,eveningPossibleDays:r.evening_possible_days||"",eveningAbsences:r.evening_absences||"",isHafidh:r.is_hafidh||false,isStudentProfile:r.is_student_profile||false};}
 function sbMapDorOut(r){return{id:r.id||uid(),student_name:r.studentName,date:r.date,dor1_juz:r.dor1Juz||"",dor1_quarter:r.dor1Quarter||"",dor1_mistakes:r.dor1Mistakes||"",dor1_repeated:r.dor1Repeated||false,dor2_juz:r.dor2Juz||"",dor2_quarter:r.dor2Quarter||"",dor2_mistakes:r.dor2Mistakes||"",dor2_repeated:r.dor2Repeated||false,dor1_scrape:r.dor1Scrape||false,dor1_no_time:r.dor1NoTime||false,dor2_scrape:r.dor2Scrape||false,dor2_no_time:r.dor2NoTime||false,dor2_exempt:r.dor2Exempt||false,dor2_para_dor:r.dor2ParaDor||false,morning_dor:r.morningDor||false,para_dor:r.paraDor||false,para_test:r.paraTest||false,para_test_juz:r.paraTestJuz||"",para_test_total_mistakes:r.paraTestTotalMistakes||"",para_test_result:r.paraTestResult||"Passed"};}
 function sbMapDorIn(r){return{id:r.id,studentName:r.student_name,date:r.date,dor1Juz:r.dor1_juz||"",dor1Quarter:r.dor1_quarter||"",dor1Mistakes:r.dor1_mistakes||"",dor1Repeated:r.dor1_repeated||false,dor2Juz:r.dor2_juz||"",dor2Quarter:r.dor2_quarter||"",dor2Mistakes:r.dor2_mistakes||"",dor2Repeated:r.dor2_repeated||false,dor1Scrape:r.dor1_scrape||false,dor1NoTime:r.dor1_no_time||false,dor2Scrape:r.dor2_scrape||false,dor2NoTime:r.dor2_no_time||false,dor2Exempt:r.dor2_exempt||false,dor2ParaDor:r.dor2_para_dor||false,morningDor:r.morning_dor||false,paraDor:r.para_dor||false,paraTest:r.para_test||false,paraTestJuz:r.para_test_juz||"",paraTestTotalMistakes:r.para_test_total_mistakes||"",paraTestResult:r.para_test_result||"Passed"};}
-function sbMapDailyOut(r){return{id:r.id||uid(),student_name:r.studentName,class:r.class,date:r.date,absent:r.absent||false,sabaq_para:r.sabaqPara||false,sp_lines:r.spLines||0,sp_mistakes:r.spMistakes||0,sp_scrape:r.spScrape||false,sp_kaccha2:r.spKaccha2||false,sp2_done:r.sp2Done||false,sp2_mistakes:r.sp2Mistakes||0,sp2_scrape:r.sp2Scrape||false,sp2_kaccha:r.sp2Kaccha||false,sabaq_lines:r.sabaqLines||0,sabaq_mistakes:r.sabaqMistakes||0,sabaq_weak:r.sabaqWeak||false,sabaq_less_lines:r.sabaqLessLines||false,sabaq_kaccha:r.sabaqKaccha||false,para_dor:r.paraDor||false,pd_juz:r.pdJuz||"",pd_quarter:r.pdQuarter||"",pd_mistakes:r.pdMistakes||0,pd_scrape:r.pdScrape||false,pd_kaccha:r.pdKaccha||false,pd_no_time:r.pdNoTime||false,pd_is_para_dor:r.pdIsParaDor||false,morning_dor:r.morningDor||false,has_dor:r.hasDor||false,dor_juz:r.dorJuz||"",dor_quarter:r.dorQuarter||"",dor_mistakes:r.dorMistakes||0,dor_scrape:r.dorScrape||false,comment:r.comment||"",last_sabaq:r.lastSabaq||false};}
-function sbMapDailyIn(r){return{id:r.id,studentName:r.student_name,class:r.class,date:r.date,absent:r.absent||false,sabaqPara:r.sabaq_para||false,spLines:Number(r.sp_lines)||0,spMistakes:Number(r.sp_mistakes)||0,spScrape:r.sp_scrape||false,spKaccha2:r.sp_kaccha2||false,sp2Done:r.sp2_done||false,sp2Mistakes:Number(r.sp2_mistakes)||0,sp2Scrape:r.sp2_scrape||false,sp2Kaccha:r.sp2_kaccha||false,sabaqLines:Number(r.sabaq_lines)||0,sabaqMistakes:Number(r.sabaq_mistakes)||0,sabaqWeak:r.sabaq_weak||false,sabaqLessLines:r.sabaq_less_lines||false,sabaqKaccha:r.sabaq_kaccha||false,paraDor:r.para_dor||false,pdJuz:r.pd_juz||"",pdQuarter:r.pd_quarter||"",pdMistakes:Number(r.pd_mistakes)||0,pdScrape:r.pd_scrape||false,pdKaccha:r.pd_kaccha||false,pdNoTime:r.pd_no_time||false,pdIsParaDor:r.pd_is_para_dor||false,morningDor:r.morning_dor||false,hasDor:r.has_dor||false,dorJuz:r.dor_juz||"",dorQuarter:r.dor_quarter||"",dorMistakes:Number(r.dor_mistakes)||0,dorScrape:r.dor_scrape||false,comment:r.comment||"",lastSabaq:r.last_sabaq||false};}
+function sbMapDailyOut(r){return{id:r.id||uid(),student_name:r.studentName,class:r.class,date:r.date,absent:r.absent||false,sabaq_para:r.sabaqPara||false,sp_lines:r.spLines||0,sp_mistakes:r.spMistakes||0,sp_scrape:r.spScrape||false,sp_kaccha2:r.spKaccha2||false,sp2_done:r.sp2Done||false,sp2_mistakes:r.sp2Mistakes||0,sp2_scrape:r.sp2Scrape||false,sp2_kaccha:r.sp2Kaccha||false,sabaq_lines:r.sabaqLines||0,sabaq_mistakes:r.sabaqMistakes||0,sabaq_weak:r.sabaqWeak||false,sabaq_less_lines:r.sabaqLessLines||false,sabaq_kaccha:r.sabaqKaccha||false,para_dor:r.paraDor||false,pd_juz:r.pdJuz||"",pd_quarter:r.pdQuarter||"",pd_mistakes:r.pdMistakes||0,pd_scrape:r.pdScrape||false,pd_kaccha:r.pdKaccha||false,pd_no_time:r.pdNoTime||false,pd_is_para_dor:r.pdIsParaDor||false,morning_dor:r.morningDor||false,has_dor:r.hasDor||false,dor_juz:r.dorJuz||"",dor_quarter:r.dorQuarter||"",dor_mistakes:r.dorMistakes||0,dor_scrape:r.dorScrape||false};}
+function sbMapDailyIn(r){return{id:r.id,studentName:r.student_name,class:r.class,date:r.date,absent:r.absent||false,sabaqPara:r.sabaq_para||false,spLines:Number(r.sp_lines)||0,spMistakes:Number(r.sp_mistakes)||0,spScrape:r.sp_scrape||false,spKaccha2:r.sp_kaccha2||false,sp2Done:r.sp2_done||false,sp2Mistakes:Number(r.sp2_mistakes)||0,sp2Scrape:r.sp2_scrape||false,sp2Kaccha:r.sp2_kaccha||false,sabaqLines:Number(r.sabaq_lines)||0,sabaqMistakes:Number(r.sabaq_mistakes)||0,sabaqWeak:r.sabaq_weak||false,sabaqLessLines:r.sabaq_less_lines||false,sabaqKaccha:r.sabaq_kaccha||false,paraDor:r.para_dor||false,pdJuz:r.pd_juz||"",pdQuarter:r.pd_quarter||"",pdMistakes:Number(r.pd_mistakes)||0,pdScrape:r.pd_scrape||false,pdKaccha:r.pd_kaccha||false,pdNoTime:r.pd_no_time||false,pdIsParaDor:r.pd_is_para_dor||false,morningDor:r.morning_dor||false,hasDor:r.has_dor||false,dorJuz:r.dor_juz||"",dorQuarter:r.dor_quarter||"",dorMistakes:Number(r.dor_mistakes)||0,dorScrape:r.dor_scrape||false};}
 function sbMapRegisterOut(r){return{id:(r.key+"||"+r.studentName)||uid(),key_field:r.key,class:r.class,session:r.session,date:r.date,student_name:r.studentName,status:r.status||"P",minutes_late:r.minutesLate||0,absence_reason:r.absenceReason||"",made_up:r.madeUp||false,msg_sent:r.msgSent||false,let_off:r.letOff||false,updated_at:new Date().toISOString()};}
 function sbMapRegisterIn(r){return{key:r.key_field,class:r.class,session:r.session,date:r.date,studentName:r.student_name,status:r.status||"P",minutesLate:r.minutes_late||0,absenceReason:r.absence_reason||"",madeUp:r.made_up||false,msgSent:r.msg_sent||false,letOff:r.let_off||false};}
 function getMonthRange(dateFrom, dateTo){
@@ -1845,679 +1845,6 @@ function StatBox({label,value,color}){
   ));
 }
 
-// ═══════════════════════════════════════════════════════════════
-// VOICE ENTRY — speech parser (pure functions, no React)
-//
-// Morning, normal student : "Ibraheem 3 mistakes 12 lines needs to slow down. Muhammad Danka 3 point 5 mistakes scrape 11 lines"
-// Morning, Hafidh student : "Hamza 19 point 4 2 mistakes"  /  "Hamza 19 4 2"  /  "Hamza 19 first half 1 mistake"
-// Evening (everyone)      : "Ibraheem 19 4 2 mistakes para dor 20 1 0 mistakes. Yusuf para test juz 5 passed"
-// ═══════════════════════════════════════════════════════════════
-var VC_NUMW={zero:0,nil:0,oh:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
-// Words the recogniser often writes instead of a number — only trusted next to a keyword
-var VC_WEAK={to:2,too:2,tu:2,for:4,fore:4,won:1,ate:8,tree:3,free:3,fife:5};
-var VC_ORD={first:1,"1st":1,second:2,"2nd":2,third:3,"3rd":3,fourth:4,"4th":4,forth:4};
-var VC_FILLER={and:1,a:1,an:1,the:1,with:1,has:1,had:1,got:1,did:1,is:1,was:1,he:1,she:1,his:1,her:1,of:1,plus:1,then:1,next:1,also:1,okay:1,ok:1,um:1,uh:1,er:1,in:1,on:1,at:1,only:1,just:1,student:1,brother:1,boy:1,number:1,total:1,read:1,recited:1,"i":1,my:1,"it":1,so:1,sabaq:1,sabak:1,sabaqs:1,sabaki:1,sabbaq:1,comment:1,comments:1,note:1};
-var VC_KW={
-  mk:["mistake","mistakes","mistaken","mistook","mistaks","error","errors","mistaked"],
-  ln:["line","lines","lion","lions","lane","lanes","lined"],
-  scrape:["scrape","scrap","scraped","scrapes","scraping","scrapped","skrape","skrap","escape","scraps","scrapey"],
-  kaccha:["kaccha","kacha","kachha","kachcha","katcha","kutcha","kucha","kuchha","kachaa","cacha","catcha","kacher","kachar","kaccher","kachchha","kaccah","kuchcha","kutchha"],
-  absent:["absent","absence","abs","absents","apsent"],
-  juz:["juz","juzz","jus","juice","joos","jooz","jews","juiz","joose","jose","jozz","para","pera","parah","paara","parra","paras","juzu","juj"],
-  q:["quarter","quarters","quater","qtr","q","court","quota"],
-  half:["half","halves","have"],
-  zero:["clean","perfect","flawless","none","nothing"],
-  weak:["weak","week","weakly"],
-  less:["less","lest"],
-  dor:["dor","door","dorr","doer","dore","dour","dora"],
-  passed:["passed","pass","past","pasd"],
-  failed:["failed","fail","failure","fell"],
-  paratest:["test","tests","taste"]
-};
-var VC_PARA=["para","pera","parah","paara","parra"];
-var VC_KW_LOOKUP=(function(){var m={};Object.keys(VC_KW).forEach(function(k){VC_KW[k].forEach(function(w){m[w]=k;});});return m;})();
-var VC_FUZZY=[["scrape","scrape"],["kaccha","kaccha"],["absent","absent"],["mistakes","mk"]];
-
-function vcLev(a,b){
-  if(a===b)return 0;
-  var m=a.length,n=b.length;if(!m)return n;if(!n)return m;
-  var prev=[],cur=[],i,j;
-  for(j=0;j<=n;j++)prev[j]=j;
-  for(i=1;i<=m;i++){
-    cur[0]=i;
-    for(j=1;j<=n;j++){
-      cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a.charAt(i-1)===b.charAt(j-1)?0:1));
-    }
-    prev=cur.slice();
-  }
-  return prev[n];
-}
-// Rough sound-alike key so Muhammad/Mohammed, Ibraheem/Ibrahim etc. compare as near-equal
-function vcKey(w){
-  w=String(w||"").toLowerCase().replace(/[^a-z]/g,"");
-  w=w.replace(/ph/g,"f").replace(/kh/g,"k").replace(/gh/g,"g").replace(/dh/g,"d").replace(/th/g,"t")
-     .replace(/sh/g,"s").replace(/ck/g,"k").replace(/ch/g,"c").replace(/q/g,"k").replace(/c/g,"k")
-     .replace(/z/g,"s").replace(/w/g,"v")
-     .replace(/ee|ea|ie/g,"i").replace(/oo|ou/g,"u").replace(/aa/g,"a")
-     .replace(/[oy]/g,function(c){return c==="o"?"u":"i";}).replace(/e/g,"i")
-     .replace(/h/g,"").replace(/(.)\1+/g,"$1");
-  return w;
-}
-function vcSim(a,b){
-  if(!a||!b)return 0;
-  return 1-vcLev(a,b)/Math.max(a.length,b.length);
-}
-
-// ── Lexer: text → {toks, words}.  Every token remembers which spoken words it covers [a,b) ──
-function vcLex(text){
-  var s=String(text||"")
-    .replace(/½/g," half ")
-    .replace(/(\d)\s*[.,]\s*(\d)/g,"$1.$2")
-    .replace(/[^A-Za-z0-9.\s']/g," ")
-    .replace(/(^|\s)\.+(?=\s|$)/g," ")
-    .replace(/\.(?=\s|$)/g," ")
-    .replace(/'/g,"");
-  var wr=s.split(/\s+/).filter(Boolean);
-  var w=wr.map(function(x){return x.toLowerCase();});
-  var out=[],i=0;
-  function push(o,a,b){o.a=a;o.b=b;out.push(o);}
-  function numAt(j){
-    var t=w[j];if(t===undefined)return null;
-    if(/^\d+(\.\d+)?$/.test(t))return{v:parseFloat(t),len:1};
-    if(VC_NUMW.hasOwnProperty(t)){
-      var v=VC_NUMW[t],len=1;
-      if(v>=20&&v%10===0&&VC_NUMW.hasOwnProperty(w[j+1])&&VC_NUMW[w[j+1]]>=1&&VC_NUMW[w[j+1]]<=9){v+=VC_NUMW[w[j+1]];len=2;}
-      return{v:v,len:len};
-    }
-    return null;
-  }
-  while(i<w.length){
-    var t=w[i],nx=w[i+1];
-    var n=numAt(i);
-    if(n){
-      var v=n.v,len=n.len;
-      if(w[i+len]==="point"){
-        var f=numAt(i+len+1);
-        if(f&&f.v>=0&&f.v<10&&String(f.v).indexOf(".")===-1){v=parseFloat(v+"."+f.v);len+=1+f.len;}
-      } else if(w[i+len]==="and"&&(w[i+len+1]==="half"||(w[i+len+1]==="a"&&w[i+len+2]==="half"))){
-        v+=0.5;len+=(w[i+len+1]==="half")?2:3;
-      }
-      push({t:"num",v:v},i,i+len);i+=len;continue;
-    }
-    if(t==="point"&&numAt(i+1)){var f2=numAt(i+1);push({t:"num",v:parseFloat("0."+f2.v)},i,i+1+f2.len);i+=1+f2.len;continue;}
-    if(t==="half"&&(/^mistake|^error/.test(nx||"")||(nx==="a"&&/^mistake|^error/.test(w[i+2]||"")))){push({t:"num",v:0.5},i,i+1);i++;continue;}
-    var m=/^q([1-4])$/.exec(t);
-    if(m){push({t:"kw",k:"q"},i,i+1);push({t:"num",v:parseInt(m[1],10)},i,i+1);i++;continue;}
-    m=/^(?:juz|para|jus)(\d{1,2})$/.exec(t);
-    if(m){push({t:"kw",k:"juz"},i,i+1);push({t:"num",v:parseInt(m[1],10)},i,i+1);i++;continue;}
-    // "para dor" / "para test" are phrases, not "juz"
-    if(VC_PARA.indexOf(t)!==-1&&nx&&VC_KW.dor.indexOf(nx)!==-1){push({t:"kw",k:"parador"},i,i+2);i+=2;continue;}
-    if(VC_PARA.indexOf(t)!==-1&&nx&&VC_KW.paratest.indexOf(nx)!==-1){push({t:"kw",k:"paratest"},i,i+2);i+=2;continue;}
-    if(t==="paradora"||t==="paradore"){push({t:"kw",k:"parador"},i,i+1);i++;continue;}
-    if(t==="no"){
-      if(nx==="time"||nx==="times"){push({t:"kw",k:"notime"},i,i+2);i+=2;continue;}
-      push({t:"no"},i,i+1);i++;continue;
-    }
-    if(t==="notime"){push({t:"kw",k:"notime"},i,i+1);i++;continue;}
-    if(VC_ORD.hasOwnProperty(t)){push({t:"ord",v:VC_ORD[t]},i,i+1);i++;continue;}
-    if(VC_KW_LOOKUP.hasOwnProperty(t)){
-      var k=VC_KW_LOOKUP[t];
-      if(t==="have"&&!(out.length&&out[out.length-1].t==="ord")){push({t:"fill"},i,i+1);i++;continue;}
-      if((t==="court"||t==="quota")&&!(nx&&(VC_NUMW.hasOwnProperty(nx)||/^\d$/.test(nx)||VC_ORD.hasOwnProperty(nx)))&&!(out.length&&out[out.length-1].t==="ord")){push({t:"word",w:t,raw:wr[i]},i,i+1);i++;continue;}
-      if((t==="pass"||t==="past"||t==="fail"||t==="fell"||t==="tests"||t==="taste")&&false){}
-      push({t:"kw",k:k},i,i+1);i++;continue;
-    }
-    if(VC_WEAK.hasOwnProperty(t)){push({t:"wnum",v:VC_WEAK[t]},i,i+1);i++;continue;}
-    if(VC_FILLER.hasOwnProperty(t)){push({t:"fill"},i,i+1);i++;continue;}
-    var fz=null;
-    if(t.length>=6){
-      for(var q=0;q<VC_FUZZY.length;q++){if(vcLev(t,VC_FUZZY[q][0])<=1){fz=VC_FUZZY[q][1];break;}}
-    }
-    if(fz){push({t:"kw",k:fz},i,i+1);i++;continue;}
-    push({t:"word",w:t,raw:wr[i]},i,i+1);i++;
-  }
-  for(var x=0;x<out.length;x++){
-    if(out[x].t!=="wnum")continue;
-    var pv=out[x-1],nt=out[x+1];
-    var near=function(o){return o&&o.t==="kw"&&(o.k==="mk"||o.k==="ln"||o.k==="juz"||o.k==="q");};
-    if(near(pv)||near(nt))out[x]={t:"num",v:out[x].v,a:out[x].a,b:out[x].b};
-    else out[x]={t:"fill",a:out[x].a,b:out[x].b};
-  }
-  return{toks:out.filter(function(o){return o.t!=="fill";}),words:wr};
-}
-
-function vcIsKw(o,k){return !!o&&o.t==="kw"&&o.k===k;}
-function vcInt(v,lo,hi){return typeof v==="number"&&Math.floor(v)===v&&v>=lo&&v<=hi;}
-
-// ── Morning, normal student: Sabaq Para mistakes / scrape / kaccha / lines ──
-function vcParseSP(T){
-  var r={mk:null,lines:null,scrape:false,kaccha:false,absent:false,weak:false,less:false,kaccha2:false},bare=[];
-  for(var i=0;i<T.length;i++){
-    var o=T[i];
-    if(o.t==="kw"){
-      if(o.k==="scrape")r.scrape=true;
-      else if(o.k==="kaccha"){if(r.kaccha)r.kaccha2=true;r.kaccha=true;}   // second "kaccha" = failed the repeat too
-      else if(o.k==="absent")r.absent=true;
-      else if(o.k==="weak")r.weak=true;
-      else if(o.k==="less")r.less=true;
-      else if(o.k==="zero"&&r.mk===null)r.mk=0;
-    } else if(o.t==="no"&&vcIsKw(T[i+1],"mk")){
-      if(r.mk===null)r.mk=0;
-    } else if(o.t==="num"){
-      if(vcIsKw(T[i+1],"mk")&&r.mk===null)r.mk=o.v;
-      else if(vcIsKw(T[i+1],"ln")&&r.lines===null)r.lines=o.v;
-      else if(vcIsKw(T[i-1],"mk")&&r.mk===null)r.mk=o.v;
-      else if(vcIsKw(T[i-1],"ln")&&r.lines===null)r.lines=o.v;
-      else bare.push(o.v);
-    }
-  }
-  bare.forEach(function(v){
-    if(v>4.5&&r.lines===null)r.lines=v;
-    else if(v<=4.5&&r.mk===null)r.mk=v;
-    else if(r.lines===null)r.lines=v;
-  });
-  if(r.scrape&&r.mk===null)r.mk=3.5;
-  if(r.kaccha&&r.mk===null)r.mk=4;
-  return r;
-}
-
-// ── Dor: blocks of juz / quarter / mistakes (+scrape, kaccha, no time, para dor) and an optional para test ──
-//  "19 point 4" and "19 4" both mean Juz 19, Quarter 4.  Then mistakes.  Then flags.
-function vcParseBlocks(T,init){
-  var r={absent:false,blocks:[],pt:null};
-  var cur=null,inPT=false;
-  function nb(){cur={juz:null,q:null,mk:null,scrape:false,kaccha:false,notime:false,paraDor:false};r.blocks.push(cur);return cur;}
-  function ensure(){return cur||nb();}
-  function full(c){return c.juz!==null&&c.q!==null&&c.mk!==null;}
-  if(init&&init.paraDor)ensure().paraDor=true;
-  for(var i=0;i<T.length;i++){
-    var o=T[i],nxt=T[i+1],prv=T[i-1];
-    if(vcIsKw(o,"absent")){r.absent=true;continue;}
-    if(vcIsKw(o,"paratest")){inPT=true;if(!r.pt)r.pt={juz:null,mk:null,result:null};continue;}
-    if(inPT){
-      var pt=r.pt;
-      if(o.t==="kw"){
-        if(o.k==="juz"&&nxt&&nxt.t==="num"&&vcInt(nxt.v,1,30)){pt.juz=nxt.v;i++;}
-        else if(o.k==="scrape")pt.result="Scraped";
-        else if(o.k==="passed")pt.result="Passed";
-        else if(o.k==="failed"||o.k==="kaccha")pt.result="Failed";
-        else if(o.k==="zero"&&pt.mk===null)pt.mk=0;
-      } else if(o.t==="no"&&vcIsKw(nxt,"mk")){if(pt.mk===null)pt.mk=0;}
-      else if(o.t==="num"){
-        if(vcIsKw(nxt,"mk")||vcIsKw(prv,"mk")){if(pt.mk===null)pt.mk=o.v;}
-        else if(pt.juz===null&&vcInt(o.v,1,30))pt.juz=o.v;
-        else if(pt.mk===null)pt.mk=o.v;
-      }
-      continue;
-    }
-    if(o.t==="kw"){
-      if(o.k==="juz"){
-        if(!cur||cur.juz!==null)nb();
-        if(nxt&&nxt.t==="num"&&vcInt(nxt.v,1,30)){cur.juz=nxt.v;i++;}
-      } else if(o.k==="q"){
-        var c=ensure();
-        if(nxt&&nxt.t==="num"&&vcInt(nxt.v,1,4)){c.q=String(nxt.v);i++;}
-      } else if(o.k==="half"){
-        var c2=ensure();
-        var which=(prv&&prv.t==="ord")?prv.v:(prv&&prv.t==="num")?prv.v:null;
-        if(which===2)c2.q="2nd Half";else if(which===1)c2.q="1st Half";
-      } else if(o.k==="scrape")ensure().scrape=true;
-      else if(o.k==="kaccha")ensure().kaccha=true;
-      else if(o.k==="notime")ensure().notime=true;
-      else if(o.k==="parador")ensure().paraDor=true;
-      else if(o.k==="zero"){var c6=ensure();if(c6.mk===null)c6.mk=0;}
-      else if(o.k==="dor"&&nxt&&nxt.t==="num"&&(nxt.v===1||nxt.v===2)){
-        var t2=T[i+2];
-        if(t2&&((t2.t==="kw"&&(t2.k==="juz"||t2.k==="q"))||t2.t==="ord"))i++; // "dor 2 juz 5" — just a label
-      }
-    } else if(o.t==="ord"){
-      if(vcIsKw(nxt,"q")){ensure().q=String(o.v);i++;}
-    } else if(o.t==="no"&&vcIsKw(nxt,"mk")){
-      var c8=ensure();if(c8.mk===null)c8.mk=0;
-    } else if(o.t==="num"){
-      if(vcIsKw(nxt,"half"))continue;
-      var v=o.v;
-      // "19.4" / "19 point 4" → juz 19, quarter 4
-      var ip=Math.floor(v),fp=Math.round((v-ip)*10);
-      if(v!==ip&&Math.abs(v*10-Math.round(v*10))<1e-9&&fp>=1&&fp<=4&&ip>=1&&ip<=30&&!vcIsKw(nxt,"mk")&&!vcIsKw(prv,"mk")){
-        if(!cur||cur.juz!==null||cur.q!==null)nb();
-        cur.juz=ip;cur.q=String(fp);
-        continue;
-      }
-      var c9=ensure();
-      if(vcIsKw(nxt,"mk")&&c9.mk===null)c9.mk=v;
-      else if(vcIsKw(prv,"mk")&&c9.mk===null)c9.mk=v;
-      else if(vcIsKw(nxt,"juz")&&c9.juz===null)c9.juz=v;
-      else if(vcIsKw(nxt,"q")&&c9.q===null&&vcInt(v,1,4))c9.q=String(v);
-      else{
-        if(full(c9))c9=nb();
-        if(c9.juz===null&&vcInt(v,1,30))c9.juz=v;
-        else if(c9.q===null&&vcInt(v,1,4))c9.q=String(v);
-        else if(c9.mk===null)c9.mk=v;
-      }
-    }
-  }
-  r.blocks.forEach(function(b){
-    if(b.scrape&&b.mk===null)b.mk=3.5;
-    if(b.kaccha&&b.mk===null)b.mk=4;
-  });
-  if(r.pt){
-    if(r.pt.result===null)r.pt.result="Passed";
-  }
-  return r;
-}
-
-// ── Match a spoken name chunk against the class roster ───────
-// Short spoken names that fit several students ("Muhammad") are flagged ambiguous with the candidates listed.
-function vcMatchName(words,roster,used,lastIdx){
-  var sp=words.map(vcKey).filter(Boolean);
-  if(!sp.length)return{name:"",score:0,ambiguous:false,cands:[]};
-  var cands=[];
-  roster.forEach(function(full,ri){
-    var st=String(full).split(/\s+/).map(vcKey).filter(Boolean);
-    if(!st.length)return;
-    var usedT={},S=0;
-    sp.forEach(function(s){
-      var best=0,bi=-1;
-      st.forEach(function(k,ix){if(usedT[ix])return;var v=vcSim(s,k);if(v>best){best=v;bi=ix;}});
-      if(best>=0.6){S+=best;usedT[bi]=true;}
-    });
-    cands.push({name:full,ri:ri,S:S,score:(S/sp.length)*0.7+(S/st.length)*0.3});
-  });
-  cands.sort(function(a,b){return b.score-a.score;});
-  var top=cands[0];
-  if(!top||top.score<0.6)return{name:"",score:top?top.score:0,ambiguous:false,cands:[]};
-  var ties=cands.filter(function(c){return top.S-c.S<0.1&&c.score>=0.6;});
-  if(ties.length<=1)return{name:top.name,score:top.score,ambiguous:false,cands:[top.name]};
-  var unused=ties.filter(function(c){return !(used&&used[c.name]);});
-  if(unused.length===1)return{name:unused[0].name,score:top.score,ambiguous:false,cands:[unused[0].name]};
-  // still several — leave it to the teacher
-  var pool=unused.length?unused:ties;
-  return{name:"",score:top.score,ambiguous:true,cands:pool.map(function(c){return c.name;})};
-}
-
-// ── Whole pipeline: transcript → one item per spoken student ──
-// opts: {mode:"am"|"pm", roster:[names], isHafidh:fn(name)→bool, assign:{segIndex:name}}
-function vcBuild(text,opts){
-  var mode=opts.mode,roster=opts.roster||[],isHafidh=opts.isHafidh||function(){return false;},assign=opts.assign||{};
-  var lx=vcLex(text),toks=lx.toks,words=lx.words;
-  var segs=[],used={};
-  function segComplete(seg){
-    var hz=!!(seg.student&&isHafidh(seg.student)),T=seg.toks,q;
-    for(q=0;q<T.length;q++){if(T[q].t==="kw"&&T[q].k==="absent")return true;}
-    if(hz){var f=vcParseBlocks(T).blocks[0];return !!(f&&f.juz!==null&&f.q!==null&&f.mk!==null);}
-    var cut=T.length;
-    for(q=0;q<T.length;q++){if(T[q].t==="kw"&&(T[q].k==="dor"||T[q].k==="parador")){cut=q;break;}}
-    return vcParseSP(T.slice(0,cut)).lines!==null;
-  }
-  function startSeg(run,k){
-    var idx=segs.length,chunk=run.slice(k);
-    var heard=chunk.map(function(o){return o.raw;}).join(" ");
-    var m;
-    if(assign[idx]){m={name:assign[idx],ambiguous:false,cands:[assign[idx]]};}
-    else m=vcMatchName(chunk.map(function(o){return o.w;}),roster,used);
-    if(m.name)used[m.name]=true;
-    var seg={idx:idx,heard:heard,student:m.name,ambiguous:m.ambiguous,cands:m.cands||[],toks:[],cmtFrom:-1,cmtTo:-1,dataEnd:chunk[chunk.length-1].b};
-    segs.push(seg);return seg;
-  }
-  var i=0;
-  while(i<toks.length){
-    var o=toks[i];
-    if(o.t!=="word"){
-      var cs=segs[segs.length-1];
-      if(cs&&cs.cmtFrom<0){cs.toks.push(o);cs.dataEnd=o.b;}   // tokens inside a comment are comment words, not data
-      i++;continue;
-    }
-    var run=[],j=i;
-    while(j<toks.length&&toks[j].t==="word"){run.push(toks[j]);j++;}
-    var next=toks[j],prev=segs[segs.length-1];
-    if(!prev||mode==="pm"){startSeg(run,0);}
-    else if(!segComplete(prev)&&prev.cmtFrom<0){/* stray word in the middle of a result — ignore */}
-    else{
-      // The tail of the run may be the next student's name; anything before it is a comment on the previous student.
-      var n=run.length,best=null;
-      for(var k=n-1;k>=Math.max(0,n-4);k--){
-        var mm=vcMatchName(run.slice(k).map(function(x){return x.w;}),roster,used);
-        var sc=mm.name||mm.ambiguous?mm.score:0;
-        if(sc>=0.6&&(!best||sc>=best.score))best={k:k,score:sc};
-      }
-      var nameAt=-1;
-      if(best)nameAt=best.k;
-      else if(next&&prev.cmtFrom<0&&segComplete(prev))nameAt=n-1; // unrecognised name followed by its result
-      if(nameAt>0||(nameAt===0&&prev.cmtFrom>=0)){
-        if(prev.cmtFrom<0){prev.cmtFrom=prev.dataEnd;}
-      } else if(nameAt<0){
-        if(prev.cmtFrom<0&&mode==="am"){prev.cmtFrom=prev.dataEnd;}
-      }
-      if(nameAt>=0){
-        if(prev.cmtFrom>=0)prev.cmtTo=run[nameAt].a;
-        startSeg(run,nameAt);
-      }
-    }
-    i=j;
-  }
-  var items=segs.map(function(seg){
-    var stu=seg.student,hz=!!(stu&&isHafidh(stu));
-    var comment="";
-    if(seg.cmtFrom>=0&&mode==="am"){
-      var to=seg.cmtTo>=0?seg.cmtTo:words.length;
-      comment=words.slice(seg.cmtFrom,to).join(" ");
-      var _prev;do{_prev=comment;comment=comment.replace(/^(and|he|she|his|her|is|was|has|had)\s+/i,"");}while(comment!==_prev);
-      comment=comment.trim();
-    }
-    var it={idx:seg.idx,heard:seg.heard,student:stu,ambiguous:seg.ambiguous,cands:seg.cands,hz:hz,
-      comment:comment,absent:false,sp:null,d1:null,d2:null,pt:null,extra:0};
-    if(mode==="am"){
-      if(hz){
-        var b=vcParseBlocks(seg.toks);
-        it.absent=b.absent;it.d1=b.blocks[0]||null;
-      } else {
-        var cut=-1;
-        for(var q=0;q<seg.toks.length;q++){if(seg.toks[q].t==="kw"&&(seg.toks[q].k==="dor"||seg.toks[q].k==="parador")){cut=q;break;}}
-        var pre=cut<0?seg.toks:seg.toks.slice(0,cut);
-        it.sp=vcParseSP(pre);it.absent=it.sp.absent;
-        if(cut>=0){
-          var post=seg.toks.slice(cut);
-          var b2=vcParseBlocks(post,{paraDor:post[0].k==="parador"});
-          it.d1=b2.blocks[0]||null;
-          if(!it.d1)it.d1={juz:null,q:null,mk:null,scrape:false,kaccha:false,notime:false,paraDor:post[0].k==="parador"};
-          if(b2.absent)it.absent=true;
-        }
-      }
-    } else {
-      var p=vcParseBlocks(seg.toks);
-      it.absent=p.absent;it.d1=p.blocks[0]||null;it.d2=p.blocks[1]||null;it.pt=p.pt;it.extra=Math.max(0,p.blocks.length-2);
-    }
-    return it;
-  });
-  return items;
-}
-
-// Does an item carry anything worth writing to the table?
-function vcHasData(it){
-  if(!it)return false;
-  if(it.absent||it.comment||it.pt||it.d1||it.d2)return true;
-  var s=it.sp;
-  return !!(s&&(s.mk!==null||s.lines!==null||s.scrape||s.kaccha||s.weak||s.less));
-}
-// Stable signature of what an item would write (used to apply only what changed while speaking)
-function vcSig(it){return JSON.stringify([it.absent,it.comment,it.sp,it.d1,it.d2,it.pt]);}
-
-// ── Live voice dock (Morning + Evening pages) ──────────────────
-// Sits at the bottom of the screen. Whatever is spoken is understood continuously and written straight
-// into the page's table through onItems(changedItems) — the table stays fully editable while it listens.
-// Only students whose spoken result CHANGED are re-applied, so a manual fix is never overwritten
-// unless that same student is spoken again.
-function VoiceDock({mode,students,isHafidh,onItems,onClose}){
-  var SR=(typeof window!=="undefined")&&(window.SpeechRecognition||window.webkitSpeechRecognition);
-  var _t=React.useState(""),text=_t[0],setText=_t[1];
-  var _i=React.useState(""),interim=_i[0],setInterim=_i[1];
-  var _l=React.useState(false),listening=_l[0],setListening=_l[1];
-  var _e=React.useState(""),err=_e[0],setErr=_e[1];
-  var _a=React.useState({}),assign=_a[0],setAssign=_a[1];
-  var _s=React.useState(false),showText=_s[0],setShowText=_s[1];
-  var _it=React.useState([]),items=_it[0],setItems=_it[1];
-  var _n=React.useState(0),filled=_n[0],setFilled=_n[1];
-  var recRef=React.useRef(null),wantRef=React.useRef(false),baseRef=React.useRef(""),textRef=React.useRef(""),appliedRef=React.useRef({});
-  textRef.current=text;
-
-  // Understand → apply (runs on every new word, including words still being spoken)
-  React.useEffect(function(){
-    var its=vcBuild((text+" "+interim).trim(),{mode:mode,roster:students,isHafidh:isHafidh,assign:assign});
-    setItems(its);
-    var latest={};
-    its.forEach(function(it){if(it.student&&vcHasData(it))latest[it.student]=it;});
-    var changed=[];
-    Object.keys(latest).forEach(function(n){
-      var sig=vcSig(latest[n]);
-      if(appliedRef.current[n]!==sig){appliedRef.current[n]=sig;changed.push(latest[n]);}
-    });
-    if(changed.length){onItems(changed);}
-    setFilled(Object.keys(appliedRef.current).length);
-  },[text,interim,assign]);
-
-  function stopListening(){
-    wantRef.current=false;
-    try{if(recRef.current)recRef.current.stop();}catch(e){}
-  }
-  function startListening(){
-    if(!SR){setErr("This browser has no built-in speech recognition. Use Chrome or Safari, or open the text box and use your keyboard's microphone.");setShowText(true);return;}
-    setErr("");
-    wantRef.current=true;
-    baseRef.current=textRef.current.trim();
-    launch();
-  }
-  function launch(){
-    var r=new SR();
-    r.lang="en-GB";r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
-    r.onstart=function(){setListening(true);};
-    r.onresult=function(e){
-      var fin="",tmp="";
-      for(var k=0;k<e.results.length;k++){
-        var tr=e.results[k][0].transcript;
-        if(e.results[k].isFinal)fin+=tr+" ";else tmp+=tr;
-      }
-      setText((baseRef.current+" "+fin).replace(/\s+/g," ").trim());
-      setInterim(tmp);
-    };
-    r.onerror=function(e){
-      if(e.error==="not-allowed"||e.error==="service-not-allowed"){
-        wantRef.current=false;
-        setErr("Microphone is blocked. Allow microphone access for this site in your browser settings, then tap the mic again.");
-      } else if(e.error==="network"){
-        wantRef.current=false;
-        setErr("Speech recognition needs an internet connection.");
-      } else if(e.error==="audio-capture"){
-        wantRef.current=false;
-        setErr("No microphone found.");
-      } else if(e.error!=="no-speech"&&e.error!=="aborted"){
-        wantRef.current=false;
-        setErr("Speech recognition stopped ("+e.error+"). You can still type or dictate into the text box.");
-        setShowText(true);
-      }
-    };
-    r.onend=function(){
-      setInterim("");
-      if(wantRef.current){ // browsers stop after a pause — carry on automatically
-        baseRef.current=textRef.current.trim();
-        setTimeout(function(){if(wantRef.current){try{launch();}catch(x){wantRef.current=false;setListening(false);}}},250);
-        return;
-      }
-      setListening(false);
-    };
-    recRef.current=r;
-    try{r.start();}catch(x){wantRef.current=false;setListening(false);}
-  }
-  React.useEffect(function(){
-    startListening();
-    return function(){wantRef.current=false;try{if(recRef.current){recRef.current.onend=null;recRef.current.abort();}}catch(e){}};
-  },[]);
-
-  var heardNow=(text+" "+interim).trim();
-  var tail=heardNow.length>70?"\u2026"+heardNow.slice(-70):heardNow;
-  var pending=items.filter(function(it){return !it.student&&vcHasData(it);});
-  var btn={border:"none",background:"transparent",cursor:"pointer",fontSize:16,padding:"6px 8px",color:"#6b7280"};
-
-  return React.createElement('div',{style:{position:"fixed",left:8,right:8,bottom:78,maxWidth:560,margin:"0 auto",zIndex:2500,background:"#fff",borderRadius:16,border:"1.5px solid "+(listening?"#DC2626":"#D1D5DB"),boxShadow:"0 8px 28px rgba(0,0,0,0.28)",padding:"8px 10px"}}
-    ,React.createElement('div',{style:{display:"flex",alignItems:"center",gap:8}}
-      ,React.createElement('button',{onClick:listening?stopListening:startListening,title:listening?"Pause":"Start",style:{width:46,height:46,borderRadius:"50%",border:"none",cursor:"pointer",flexShrink:0,fontSize:20,color:"#fff",background:listening?"#DC2626":"#0d6b5e",boxShadow:listening?"0 0 0 5px rgba(220,38,38,0.2)":"none"}},listening?"\u23F8":"\uD83C\uDFA4")
-      ,React.createElement('div',{style:{flex:1,minWidth:0}}
-        ,React.createElement('div',{style:{fontSize:10.5,fontWeight:800,letterSpacing:"0.4px",color:listening?"#DC2626":"#6b7280"}},(listening?"LISTENING":"PAUSED")+" \u00B7 "+filled+" student"+(filled===1?"":"s")+" filled in")
-        ,React.createElement('div',{style:{fontSize:12.5,color:heardNow?"#1a1f2e":"#9CA3AF",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}},heardNow?tail:(mode==="am"?"Read the class list \u2014 name, then result":"Read the class list \u2014 name, juz, quarter, mistakes")))
-      ,React.createElement('button',{onClick:function(){setShowText(!showText);},title:"Edit what was heard",style:Object.assign({},btn,{color:showText?"#0d6b5e":"#6b7280"})},"\u2328")
-      ,React.createElement('button',{onClick:function(){stopListening();onClose();},title:"Close",style:btn},"\u2715"))
-    ,err?React.createElement('div',{style:{marginTop:6,fontSize:11.5,color:"#B91C1C",background:"#FEF2F2",borderRadius:8,padding:"6px 8px"}},err):null
-    ,showText?React.createElement('div',{style:{marginTop:8}}
-      ,React.createElement('textarea',{value:text+(interim?" "+interim:""),readOnly:listening,onChange:function(e){setText(e.target.value);},rows:3,placeholder:"What was heard appears here. Pause the mic to edit it \u2014 the table updates as you type.",style:{width:"100%",boxSizing:"border-box",border:"1.5px solid #E5E7EB",borderRadius:10,padding:"8px 9px",fontSize:13,fontFamily:"inherit",outline:"none",resize:"vertical"}})
-      ,React.createElement('div',{style:{fontSize:10.5,color:"#9CA3AF",marginTop:2}},"Pause the mic to correct a word \u2014 the table updates immediately. You can also dictate here with another tool (e.g. a keyboard microphone).")
-      ,text?React.createElement('button',{onClick:function(){setText("");setInterim("");appliedRef.current={};setAssign({});},style:{marginTop:4,border:"none",background:"transparent",color:"#9CA3AF",fontSize:11,cursor:"pointer",padding:0}},"Clear what was heard"):null)
-      :null
-    ,pending.length?React.createElement('div',{style:{marginTop:8,maxHeight:150,overflowY:"auto"}}
-      ,pending.map(function(it){
-        var opts=(it.cands&&it.cands.length>1)?it.cands:students;
-        return React.createElement('div',{key:it.idx,style:{display:"flex",alignItems:"center",gap:6,padding:"5px 8px",marginBottom:4,background:"#FFFBEB",border:"1px solid #FCD34D",borderRadius:10}}
-          ,React.createElement('span',{style:{fontSize:11.5,color:"#92400E",flex:1,minWidth:0}},"Who is \u201C"+it.heard+"\u201D?")
-          ,React.createElement('select',{value:"",onChange:function(e){if(!e.target.value)return;var a=Object.assign({},assign);a[it.idx]=e.target.value;setAssign(a);},style:{fontSize:12,borderRadius:8,border:"1px solid #D1D5DB",padding:"4px 2px",maxWidth:170}}
-            ,React.createElement('option',{value:""},"pick student\u2026")
-            ,opts.map(function(n){return React.createElement('option',{key:n,value:n},n);})));
-      }))
-      :null);
-}
-
-// ═══════════════════════════════════════════════════════════════
-// TEACHERS COMMENTS — daily message for the day's concerns + student numbers key
-// Built from what was recorded that day (Sabaq Para, Sabaq lines, Dor, Para Dor, Para Test) plus any spoken comment.
-// ═══════════════════════════════════════════════════════════════
-var TC_KEY_TEXT=["KEY",
-  "Scraped = it counted, but needs a lot of effort",
-  "Weak = Was sent back to relearn and repeated, so it counted",
-  "Poor/kaccha/Didn't know it = not good enough for it to be counted (can result to detention)",
-  "Less sabaq = Less than 11 (can result to detention)",
-  "Didn't learn it/ No Sabak = Student wasn't ready/able to even attempt to pray (can result to detention)"].join("\n\n");
-function tcOrd(n){return({"1":"1st","2":"2nd","3":"3rd","4":"4th"})[String(n)]||String(n);}
-function tcQ(q){q=normQuarter(q);if(!q)return"";return/half/i.test(q)?q:tcOrd(q)+" Quarter";}
-function tcDate(d){var p=String(d||"").split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0].slice(2):String(d||"");}
-function tcClassLabel(c){return String(c||"").replace(/^HIFZ CLASS\s+/i,"Hifz ");}
-function tcCap(s){s=String(s||"").trim();return s?s.charAt(0).toUpperCase()+s.slice(1):s;}
-function tcInitials(n){return String(n||"").trim().split(/\s+/).map(function(w){return w.charAt(0).toUpperCase();}).join("").slice(0,3);}
-
-// name → {no, ini, cls}.  The profile record is the source of truth; older monthly rows only fill gaps.
-function tcNumberMap(records){
-  var map={};
-  (records||[]).forEach(function(r){
-    if(!r||!r.name)return;
-    var no=parseInt(r.studentNo,10),cur=map[r.name];
-    if(r.isStudentProfile)map[r.name]={no:isNaN(no)?null:no,ini:r.initials||"",cls:r.class,profile:true};
-    else if(!isNaN(no)&&!(cur&&cur.profile))map[r.name]={no:no,ini:r.initials||"",cls:r.class,profile:false};
-  });
-  return map;
-}
-
-// Everything worth mentioning about one student on one day
-function tcStudentText(name,date,hz,daily,dors){
-  var parts=[],e=null;
-  (daily||[]).forEach(function(x){if(x.studentName===name&&x.date===date)e=x;});
-  if(e&&!e.absent&&!hz){
-    var failBoth=!!(e.spKaccha2&&e.sp2Done&&e.sp2Kaccha);
-    if(e.spKaccha2){
-      if(failBoth)parts.push("Sabak Para Kaccha, No Sabak");
-      else if(e.sp2Done)parts.push("Sabak Para Weak");        // sent back, repeated, counted
-      else parts.push("Sabak Para Kaccha");
-    } else if(e.spScrape)parts.push("Sabak Para Scrape");
-    if(!failBoth){
-      var ln=Number(e.sabaqLines)||0;
-      var less=!!e.sabaqLessLines&&!e.lastSabaq;   // teacher's discretion — never worked out from the line count
-      if(e.sabaqWeak&&less)parts.push("Sabak Weak and Less");
-      else if(e.sabaqWeak)parts.push("Sabak Weak");
-      else if(less)parts.push("Sabak Less");
-    }
-  }
-  var mine=(dors||[]).filter(function(d){return d.studentName===name&&d.date===date;})
-    .sort(function(a,b){return (b.morningDor?1:0)-(a.morningDor?1:0);});
-  mine.forEach(function(r){
-    var suffix=r.morningDor?" (Morning)":" (Evening)";
-    [[r.dor1Juz,r.dor1Quarter,r.dor1Repeated,r.dor1Scrape,r.dor1NoTime,r.paraDor&&!r.paraTest,false],
-     [r.dor2Juz,r.dor2Quarter,r.dor2Repeated,r.dor2Scrape,r.dor2NoTime,r.dor2ParaDor,r.dor2Exempt]
-    ].forEach(function(s){
-      var q=tcQ(s[1]),rep=s[2],scr=s[3],nt=s[4],para=!!s[5],exempt=s[6];
-      if(exempt)return;
-      var label=para?"Para Dor":"Dor",suf=para?"":suffix;
-      if(nt)parts.push(q?"No "+q+suffix:"No Dor"+suffix);
-      else if(rep&&s[0])parts.push(label+(q?" "+q:"")+" Kaccha"+suf);
-      else if(scr&&s[0])parts.push(label+(q?" "+q:"")+" Scrape"+suf);
-    });
-    if(r.paraTest&&r.paraTestResult&&r.paraTestResult!=="Passed")parts.push("Para Test"+(r.paraTestJuz?" Juz "+r.paraTestJuz:"")+" "+r.paraTestResult+suffix);
-  });
-  var cm=(e&&e.comment&&String(e.comment).trim())?tcCap(e.comment):"";
-  return parts.join(" ")+(parts.length&&cm?". ":"")+cm;
-}
-
-function tcBuildMessage(date,records,daily,dors,hafidh){
-  var nm=tcNumberMap(records),seen={},byClass={};
-  (daily||[]).forEach(function(e){if(e.date===date)seen[e.studentName]=e.class;});
-  (dors||[]).forEach(function(d){if(d.date===date&&!seen[d.studentName])seen[d.studentName]=(nm[d.studentName]&&nm[d.studentName].cls)||"";});
-  Object.keys(seen).forEach(function(n){
-    var cls=(nm[n]&&nm[n].cls)||seen[n];
-    var txt=tcStudentText(n,date,hafidh&&hafidh.has(n),daily,dors);
-    if(!txt)return;
-    var no=nm[n]&&nm[n].no;
-    (byClass[cls]=byClass[cls]||[]).push({n:n,no:no,txt:(no!=null?no:shortName(n))+" - "+txt});
-  });
-  var out=["Teachers Comments: "+tcDate(date),""];
-  (typeof CLASSES!=="undefined"?CLASSES:["HIFZ CLASS A","HIFZ CLASS B"]).forEach(function(c){
-    out.push(tcClassLabel(c));
-    var rows=(byClass[c]||[]).sort(function(a,b){
-      if(a.no!=null&&b.no!=null)return a.no-b.no;if(a.no!=null)return -1;if(b.no!=null)return 1;return a.n.localeCompare(b.n);});
-    if(rows.length)rows.forEach(function(r){out.push(r.txt);});else out.push("No concerns today");
-    out.push("");
-  });
-  out.push(TC_KEY_TEXT);
-  return out.join("\n");
-}
-
-// "JZ – 1    Jazib Zaeem" for every numbered student, in number order, using the names already on the system
-function tcLegend(records){
-  var nm=tcNumberMap(records);
-  return Object.keys(nm).filter(function(n){return nm[n].no!=null;})
-    .sort(function(a,b){return nm[a].no-nm[b].no;})
-    .map(function(n){return(nm[n].ini||tcInitials(n))+" \u2013 "+nm[n].no+"    "+n;}).join("\n");
-}
-function tcCopy(text){
-  function fallback(){var t=document.createElement("textarea");t.value=text;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();try{document.execCommand("copy");}catch(e){}document.body.removeChild(t);showToast("Copied","success",1800);}
-  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(function(){showToast("Copied","success",1800);},fallback);else fallback();
-}
-
-function TeachersCommentsPage({records,setRecords,dailySabaqEntries,dorRecords,hafidhStudents}){
-  var _d=React.useState(getTodayStr()),date=_d[0],setDate=_d[1];
-  var _o=React.useState(null),over=_o[0],setOver=_o[1];       // hand-edited message (null = use the generated one)
-  var _o2=React.useState(null),over2=_o2[0],setOver2=_o2[1];
-  var _n=React.useState(false),showNums=_n[0],setShowNums=_n[1];
-  React.useEffect(function(){setOver(null);},[date]);
-  var generated=React.useMemo(function(){return tcBuildMessage(date,records,dailySabaqEntries,dorRecords,hafidhStudents);},[date,records,dailySabaqEntries,dorRecords,hafidhStudents]);
-  var legend=React.useMemo(function(){return tcLegend(records);},[records]);
-  var msg1=over===null?generated:over,msg2=over2===null?legend:over2;
-
-  function setStudent(name,patch){
-    setRecords(function(prev){
-      var next=prev.map(function(r){return(r.isStudentProfile&&r.name===name)?Object.assign({},r,patch):r;});
-      lsSave(next);return next;
-    });
-    scheduleSync();
-  }
-  function wa(t){window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank");}
-  var btn={flex:1,height:42,borderRadius:10,fontSize:13,fontWeight:800,cursor:"pointer"};
-  function block(title,sub,text,setText,dirty,reset){
-    return React.createElement('div',{style:{background:"#fff",border:"1.5px solid #DCE2EC",borderRadius:16,padding:"12px 12px 10px",marginBottom:14}}
-      ,React.createElement('div',{style:{fontSize:13,fontWeight:800,color:"#1a1f2e"}},title)
-      ,React.createElement('div',{style:{fontSize:11,color:"#9CA3AF",margin:"2px 0 8px"}},sub)
-      ,React.createElement('textarea',{value:text,onChange:function(e){setText(e.target.value);},rows:Math.min(26,Math.max(6,text.split("\n").length+1)),style:{width:"100%",boxSizing:"border-box",border:"1.5px solid #E5E7EB",borderRadius:10,padding:"9px 10px",fontSize:13,fontFamily:"inherit",lineHeight:1.5,outline:"none",resize:"vertical"}})
-      ,React.createElement('div',{style:{display:"flex",gap:8,marginTop:8}}
-        ,React.createElement('button',{onClick:function(){tcCopy(text);},style:Object.assign({},btn,{border:"none",background:"linear-gradient(135deg,#0d6b5e,#1a8a7a)",color:"#fff"})},"Copy")
-        ,React.createElement('button',{onClick:function(){wa(text);},style:Object.assign({},btn,{border:"1.5px solid #16a34a",background:"#fff",color:"#16a34a"})},"WhatsApp")
-        ,dirty?React.createElement('button',{onClick:reset,style:Object.assign({},btn,{flex:0.8,border:"1.5px solid #E5E7EB",background:"#fff",color:"#6b7280"})},"\u21BB Reset"):null));
-  }
-  var profiles=(records||[]).filter(function(r){return r.isStudentProfile&&r.name&&!r.name.startsWith("(");});
-  return React.createElement('div',{style:{padding:"18px 16px 40px",maxWidth:680,margin:"0 auto"}}
-    ,React.createElement(PageTitle,{title:"Teachers Comments",sub:"Built from the day's records \u00B7 edit, then copy"})
-    ,React.createElement(DatePill,{value:date,onChange:setDate,planDates:[]})
-    ,block("1. Teachers Comments","Concerns recorded for this date, with spoken comments. Only students with something to report are listed.",msg1,setOver,over!==null,function(){setOver(null);})
-    ,block("2. Student numbers key","Send after the comments so parents know which number is their son.",msg2,setOver2,over2!==null,function(){setOver2(null);})
-    ,React.createElement('button',{onClick:function(){setShowNums(!showNums);},style:{width:"100%",height:44,borderRadius:12,border:"1.5px solid #C4963F",background:"#fff",color:"#8a6a20",fontWeight:800,fontSize:13,cursor:"pointer",marginBottom:10}},showNums?"Hide student numbers":"Edit student numbers & initials")
-    ,showNums&&(typeof CLASSES!=="undefined"?CLASSES:[]).map(function(c){
-      var list=profiles.filter(function(r){return r.class===c;}).sort(function(a,b){
-        var x=parseInt(a.studentNo,10),y=parseInt(b.studentNo,10);
-        if(!isNaN(x)&&!isNaN(y))return x-y;if(!isNaN(x))return -1;if(!isNaN(y))return 1;return a.name.localeCompare(b.name);});
-      return React.createElement('div',{key:c,style:{background:"#fff",border:"1.5px solid #DCE2EC",borderRadius:14,padding:"10px 12px",marginBottom:10}}
-        ,React.createElement('div',{style:{fontSize:12,fontWeight:800,color:"#8a6a20",marginBottom:6}},clsName(c))
-        ,list.map(function(r){
-          return React.createElement('div',{key:r.id,style:{display:"flex",alignItems:"center",gap:8,padding:"4px 0"}}
-            ,React.createElement('input',{type:"number",inputMode:"numeric",min:"1",placeholder:"No.",value:r.studentNo===undefined||r.studentNo===null?"":r.studentNo,onChange:function(e){var v=parseInt(e.target.value,10);setStudent(r.name,{studentNo:isNaN(v)?"":v});},style:{width:56,border:"1.5px solid #E5E7EB",borderRadius:8,padding:"7px 6px",fontSize:14,textAlign:"center",outline:"none"}})
-            ,React.createElement('input',{type:"text",maxLength:4,placeholder:tcInitials(r.name),value:r.initials||"",onChange:function(e){setStudent(r.name,{initials:e.target.value.toUpperCase().replace(/[^A-Z]/g,"")});},style:{width:60,border:"1.5px solid #E5E7EB",borderRadius:8,padding:"7px 6px",fontSize:14,textAlign:"center",outline:"none",textTransform:"uppercase"}})
-            ,React.createElement('div',{style:{flex:1,minWidth:0,fontSize:13,fontWeight:700,color:"#1a1f2e",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}},r.name));
-        }));
-    }));
-}
-
 // DOR ENTRY PAGE
 
 function DorEntryPage({studentNames,dorRecords,setDorRecords,records,yearPlan,registerData,setRegisterData,syncNow}){
@@ -2561,43 +1888,11 @@ function DorEntryPage({studentNames,dorRecords,setDorRecords,records,yearPlan,re
   const [rows,setRows]=React.useState(()=>getClassStudents("HIFZ CLASS A").map(n=>initEV(n,"HIFZ CLASS A",today)));
   const [queueIdx,setQueueIdx]=React.useState(null);
   const [status,setStatus]=React.useState("");
-  const [voiceOpen,setVoiceOpen]=React.useState(false);
 
   React.useEffect(()=>{
     setRows(getClassStudents(cls).map(n=>initEV(n,cls,date)));
     setQueueIdx(null);
   },[cls,date]);
-
-  // Voice dock → writes straight into the table as it is spoken (rows stay fully editable)
-  function applyVoice(items){
-    items.forEach(it=>{
-      const idx=rows.findIndex(r=>r.name===it.student);
-      if(idx<0)return;
-      if(it.absent){if(!rows[idx].absent)updRow(idx,"absent",true);return;}
-      if((it.d1||it.d2||it.pt)&&rows[idx].absent)updRow(idx,"absent",false);
-    });
-    setRows(prev=>prev.map(row=>{
-      let it=null;items.forEach(x=>{if(x.student===row.name)it=x;});
-      if(!it||it.absent)return row;
-      const n={...row};
-      [["d1",it.d1],["d2",it.d2]].forEach(([p,b])=>{
-        if(!b)return;
-        if(b.juz)n[p+"Juz"]=String(b.juz);
-        if(b.q)n[p+"Quarter"]=normQuarter(b.q);
-        n[p+"Scrape"]=!!b.scrape;n[p+"Kaccha"]=!!b.kaccha;n[p+"NoTime"]=!!b.notime;
-        if(b.mk!==null&&b.mk!==undefined)n[p+"Mistakes"]=String(b.mk);
-        if(b.paraDor)n[p+"ParaDor"]=true;
-        if(p==="d2")n.d2Exempt=false;
-      });
-      if(it.pt){
-        n.ptOpen=true;
-        if(it.pt.juz)n.ptJuz=String(it.pt.juz);
-        if(it.pt.mk!==null&&it.pt.mk!==undefined)n.ptMistakes=String(it.pt.mk);
-        n.ptResult=it.pt.result||"Passed";
-      }
-      return n;
-    }));
-  }
 
   function updRow(i,f,v){
     const name=rows[i]&&rows[i].name;
@@ -2747,11 +2042,6 @@ function DorEntryPage({studentNames,dorRecords,setDorRecords,records,yearPlan,re
               borderRadius:14,fontSize:14,fontWeight:"800",letterSpacing:"0.4px",
               boxShadow:"0 4px 12px rgba(79,70,229,0.35)",marginBottom:8}
           },"Enter Evening Record"),
-          React.createElement('button',{
-            onClick:()=>setVoiceOpen(true),
-            style:{width:"100%",height:46,border:"1.5px solid #0d6b5e",cursor:"pointer",background:"#fff",color:"#0d6b5e",
-              borderRadius:14,fontSize:14,fontWeight:"800",letterSpacing:"0.3px",marginBottom:8}
-          },voiceOpen?"\uD83C\uDFA4 Voice entry is on":"\uD83C\uDFA4 Speak Records"),
           React.createElement('div',{style:{textAlign:"center",color:"#9CA3AF",fontSize:11,fontWeight:"600",marginBottom:8}},
             doneCnt+" / "+students.length+" entered"),
 
@@ -2819,9 +2109,6 @@ function DorEntryPage({studentNames,dorRecords,setDorRecords,records,yearPlan,re
 
           React.createElement(SaveBar,{onClick:saveEvening,label:"Save Evening Records",color:"linear-gradient(135deg,#4F46E5,#6366F1)"})
         ),
-
-    voiceOpen&&React.createElement(VoiceDock,{key:cls+date,mode:"pm",students:students,isHafidh:null,onItems:applyVoice,onClose:()=>setVoiceOpen(false)}),
-    voiceOpen&&React.createElement('div',{style:{height:120}}),
 
     /* Queue overlay */
     queueIdx!==null&&q&&React.createElement('div',{style:{position:"fixed",top:0,left:0,right:0,bottom:0,background:"rgba(15,23,42,0.55)",zIndex:1000,display:"flex",alignItems:"flex-start",justifyContent:"center",overflowY:"auto",padding:"24px 12px"}},
@@ -4725,7 +4012,6 @@ function App(){
     {icon:"⚠️",label:"Absences",view:"absences"},
     {icon:"⏰",label:"Lates",view:"lates"},
     {icon:"📊",label:"Monthly Report",view:"monthlyReport"},
-    {icon:"💬",label:"Teachers Comments",view:"teacherComments"},
     {icon:"🎓",label:"Exam Report",view:"examReport"},
     {icon:"🏫",label:"Classes",view:"classes"},
     {icon:"📅",label:"Year Planner",view:"yearPlanner"},
@@ -4946,7 +4232,6 @@ function App(){
         {label:"Records & Reports",items:[
           {icon:"➕",label:"Add Monthly Entry",sub:"Collate & save monthly record",view:"addEntry",accent:"#B8934A"},
           {icon:"📊",label:"Monthly Report",sub:"Class summary · Dor heat map",view:"monthlyReport",accent:"#7C3AED"},
-          {icon:"💬",label:"Teachers Comments",sub:"Daily message \u00b7 student numbers",view:"teacherComments",accent:"#B8934A"},
           {icon:"🎓",label:"Exam Report",sub:"Half-year / end-of-year reports",view:"examReport",accent:"#0d6b5e"},
           {icon:"📄",label:"Reports",sub:"Email reports to parents",view:"reports",accent:"#059669"},
         ]},
@@ -5063,7 +4348,6 @@ function App(){
     , view==="monthlyAbsences"&&React.createElement(MonthlyAbsencesPage, {yearPlan:yearPlan,registerData:registerData,})
 
     , view==="absences"&&React.createElement(AbsencesPage, {yearPlan:yearPlan,registerData:registerData,setRegisterData:setRegisterData,records:records,syncNow:syncNow,})
-    , view==="teacherComments"&&React.createElement(TeachersCommentsPage, {records:records,setRecords:setRecords,dailySabaqEntries:dailySabaqEntries,dorRecords:dorRecords,hafidhStudents:hafidhStudents,})
     , view==="examReport"&&React.createElement(ExamReportPage, {records:records,dorRecords:dorRecords,hafidhStudents:hafidhStudents,yearPlan:yearPlan,teacherContacts:teacherContacts,setTeacherContacts:setTeacherContacts,emailsSent:emailsSent,setEmailsSent:setEmailsSent,})
     , view==="monthlyReport"&&React.createElement(MonthlyReportPage, {records:records,dailySabaqEntries:dailySabaqEntries,dorRecords:dorRecords,registerData:registerData,hafidhStudents:hafidhStudents,})
 
@@ -7028,16 +6312,16 @@ function SabaqEntryPage({studentNames,records,dorRecords,setRecords,setDorRecord
     name,absent:false,
     spMistakes:"",spScrape:false,spKaccha:false,
     sp2Done:false,sp2Mistakes:"",sp2Scrape:false,sp2Kaccha:false,
-    sabaqLines:"",sabaqWeak:false,sabaqLessLines:false,comment:"",cmOpen:false,
+    sabaqLines:"",sabaqWeak:false,sabaqLessLines:false,
     dorDone:false,dorJuz:"",dorQuarter:"",dorMistakes:"",dorKaccha:false,dorScrape:false,dorNoTime:false,dorParaDor:false,
     dor2Juz:"",dor2Quarter:"",dor2Mistakes:"",
     lastSabaq:false,lastSabaqJuz:"",lastSabaqPdQs:[],lastSabaqPdLv:0,
   });
   function bufFromSaved(sv,dorRecs){
     const base=EMPTY_AM(sv.studentName);
-    if(sv.absent)return{...base,absent:true,comment:sv.comment||""};
+    if(sv.absent)return{...base,absent:true};
     var _dr2=(dorRecs||[]).find(function(d){return d.studentName===sv.studentName&&d.date===sv.date&&d.morningDor;});
-    return{...base,absent:false,comment:sv.comment||"",
+    return{...base,absent:false,
       spMistakes:(sv.spMistakes!==undefined&&sv.spMistakes!==null)?String(sv.spMistakes):"",
       spScrape:!!sv.spScrape,spKaccha:!!sv.spKaccha2,
       sp2Done:!!sv.sp2Done,sp2Mistakes:sv.sp2Done?String(sv.sp2Mistakes||0):"",
@@ -7089,7 +6373,6 @@ function SabaqEntryPage({studentNames,records,dorRecords,setRecords,setDorRecord
   const [amRows,setAmRows] = React.useState(()=>getClassStudents(cls).map(initAM));
   
   const [status,setStatus] = React.useState("");
-  const [voiceOpen,setVoiceOpen] = React.useState(false);
   const [numpadFor,setNumpadFor] = React.useState(null); // row index for numpad popup
   const _lpTimer = React.useRef(null); // long-press timer ref
 
@@ -7124,44 +6407,6 @@ function SabaqEntryPage({studentNames,records,dorRecords,setRecords,setDorRecord
     });
   }
 
-  // Voice dock → writes straight into the table as it is spoken (rows stay fully editable)
-  function applyVoice(items){
-    const hz=hafidhStudents||new Set();
-    function applyDor(n,b){
-      n.dorDone=true;
-      if(b.juz)n.dorJuz=String(b.juz);
-      if(b.q)n.dorQuarter=/^[1-4]$/.test(b.q)?"Q"+b.q:b.q;
-      if(b.kaccha){n.dorMistakes=String(b.mk!=null?b.mk:4);n.dorKaccha=true;n.dorScrape=false;}
-      else if(b.scrape){n.dorMistakes=String(b.mk!=null?b.mk:3.5);n.dorScrape=true;n.dorKaccha=false;}
-      else if(b.mk!=null){n.dorMistakes=String(b.mk);n.dorScrape=false;n.dorKaccha=false;}
-      if(b.notime)n.dorNoTime=true;
-      if(b.paraDor)n.dorParaDor=true;
-    }
-    setAmRows(prev=>prev.map(row=>{
-      let it=null;items.forEach(x=>{if(x.student===row.name)it=x;});
-      if(!it)return row;
-      const n={...row};
-      if(it.comment)n.comment=it.comment;
-      if(it.absent)return{...n,absent:true,spMistakes:"",spScrape:false,spKaccha:false,
-        sp2Done:false,sp2Mistakes:"",sp2Scrape:false,sp2Kaccha:false,
-        sabaqLines:"",sabaqWeak:false,sabaqLessLines:false,dorDone:false};
-      const sp=it.sp;
-      const hasSP=!!(sp&&(sp.mk!==null||sp.lines!==null||sp.scrape||sp.kaccha||sp.weak||sp.less));
-      if((hasSP||it.d1)&&n.absent)n.absent=false;
-      if(!hz.has(row.name)&&sp){
-        const clr={sp2Done:false,sp2Mistakes:"",sp2Scrape:false,sp2Kaccha:false};
-        if(sp.kaccha)Object.assign(n,{spMistakes:String(sp.mk!==null?sp.mk:4),spScrape:false,spKaccha:true,sp2Done:true,sp2Mistakes:sp.kaccha2?"4":"0",sp2Scrape:false,sp2Kaccha:!!sp.kaccha2});
-        else if(sp.scrape)Object.assign(n,clr,{spMistakes:String(sp.mk!==null?sp.mk:3.5),spScrape:true,spKaccha:false});
-        else if(sp.mk!==null)Object.assign(n,clr,{spMistakes:String(sp.mk),spScrape:false,spKaccha:false});
-        if(sp.lines>0)n.sabaqLines=String(sp.lines);
-        if(sp.weak)n.sabaqWeak=true;
-        if(sp.less)n.sabaqLessLines=true;
-      }
-      if(it.d1)applyDor(n,it.d1);   // Hafidh Dor, or a normal student's morning Dor / Para Dor
-      return n;
-    }));
-  }
-
   const QUARTERS=["Q1","Q2","Q3","Q4","1st Half","2nd Half","Random Test"];
   const MK_OPTS=[];for(let m=0;m<=10;m+=0.5)MK_OPTS.push(m);
   const SP_MK_OPTS=[];for(let m=0;m<=4.5;m+=0.5)SP_MK_OPTS.push(m);
@@ -7187,7 +6432,7 @@ function SabaqEntryPage({studentNames,records,dorRecords,setRecords,setDorRecord
         sp2Scrape:!row.absent&&row.sp2Scrape,
         sp2Kaccha:!row.absent&&row.sp2Kaccha,
         sabaqLines:row.absent?0:((hafidhStudents&&hafidhStudents.has(row.name))?0:(parseFloat(row.sabaqLines)||13)),
-        sabaqMistakes:0,comment:(row.comment||"").trim(),lastSabaq:!row.absent&&!!row.lastSabaq,
+        sabaqMistakes:0,
         sabaqWeak:!row.absent&&row.sabaqWeak,
         sabaqLessLines:!row.absent&&(row.lastSabaq?(parseFloat(row.sabaqLines)||0)<13:row.sabaqLessLines),
         sabaqKaccha:!row.absent&&(row.sabaqWeak||row.sabaqLessLines),
@@ -7352,10 +6597,7 @@ function SabaqEntryPage({studentNames,records,dorRecords,setRecords,setDorRecord
   var _hafidhSet=hafidhStudents||new Set();
   var _PDQS=["Q1","Q2","Q3","Q4"];
 
-  return React.createElement('div',{style:{paddingBottom:voiceOpen?200:80}}
-
-    // Voice dock (live)
-    ,voiceOpen&&React.createElement(VoiceDock,{key:cls+date,mode:"am",students:students,isHafidh:function(n){return _hafidhSet.has(n);},onItems:applyVoice,onClose:function(){setVoiceOpen(false);}})
+  return React.createElement('div',{style:{paddingBottom:80}}
 
     // Numpad popup
     ,numpadFor!==null&&React.createElement(NumpadPopup,{
@@ -7370,7 +6612,6 @@ function SabaqEntryPage({studentNames,records,dorRecords,setRecords,setDorRecord
       ,React.createElement(PageTitle,{title:isAM?"☀️ AM Session":"🌙 PM Session",sub:isAM?"Sabaq Para · Sabaq":"Dor"})
       ,React.createElement(DatePill,{value:date,onChange:setDate,planDates:getPlanDates(yearPlan||[],cls,"morning")})
       ,React.createElement(ClassPills,{value:cls,onChange:setCls})
-      ,isAM&&students.length>0&&React.createElement('button',{onClick:function(){setVoiceOpen(true);},style:{width:"100%",height:42,marginTop:8,borderRadius:10,border:"1.5px solid #0d6b5e",background:"#fff",color:"#0d6b5e",fontSize:13,fontWeight:800,cursor:"pointer"}},(voiceOpen?"\uD83C\uDFA4 Voice entry is on":"\uD83C\uDFA4 Speak Records"))
       ,React.createElement('div',{style:{display:"flex",gap:6,marginTop:8}}
         ,["am","pm"].map(function(t){return React.createElement('button',{key:t,onClick:function(){setTab(t);},style:{flex:1,padding:"7px",borderRadius:8,border:"none",cursor:"pointer",fontSize:12,fontWeight:700,background:tab===t?GOLD:"#F3F4F6",color:tab===t?"#1b1200":MUTED}},t==="am"?"☀️ AM":"🌙 PM");})
       )
@@ -7441,10 +6682,6 @@ function SabaqEntryPage({studentNames,records,dorRecords,setRecords,setDorRecord
                       ,absent&&React.createElement('span',{style:{fontSize:8,color:"#9CA3AF",fontWeight:600}},"absent")
                       ,!absent&&kachhaYesterday.has(row.name)&&React.createElement('span',{style:{fontSize:8,fontWeight:800,color:"#D97706",background:"#FEF3C7",borderRadius:4,padding:"1px 4px",flexShrink:0}},"DOR↑")
                       ,!absent&&row.lastSabaq&&React.createElement('span',{style:{fontSize:8,fontWeight:800,color:GOLD,background:"rgba(201,165,83,0.15)",borderRadius:4,padding:"1px 4px",flexShrink:0}},"★ LAST")
-                      ,!absent&&row.dorDone&&React.createElement('span',{onClick:function(){updAM(_i,"dorParaDor",!rows[_i].dorParaDor);},title:"Para Dor",style:{fontSize:8,fontWeight:800,cursor:"pointer",flexShrink:0,borderRadius:4,padding:"1px 4px",color:row.dorParaDor?"#fff":"#9CA3AF",background:row.dorParaDor?"#2563EB":"transparent",border:"1px solid "+(row.dorParaDor?"#2563EB":"#E5E7EB")}},"PD")
-                      ,!absent&&!isHafidh&&React.createElement('span',{onClick:function(){updAM(_i,"sabaqWeak",!rows[_i].sabaqWeak);},title:"Sabaq weak",style:{fontSize:8,fontWeight:800,cursor:"pointer",flexShrink:0,borderRadius:4,padding:"1px 4px",color:row.sabaqWeak?"#fff":"#9CA3AF",background:row.sabaqWeak?"#EA580C":"transparent",border:"1px solid "+(row.sabaqWeak?"#EA580C":"#E5E7EB")}},"WEAK")
-                      ,!absent&&!isHafidh&&React.createElement('span',{onClick:function(){updAM(_i,"sabaqLessLines",!rows[_i].sabaqLessLines);},title:"Sabaq less",style:{fontSize:8,fontWeight:800,cursor:"pointer",flexShrink:0,borderRadius:4,padding:"1px 4px",color:row.sabaqLessLines?"#fff":"#9CA3AF",background:row.sabaqLessLines?"#DC2626":"transparent",border:"1px solid "+(row.sabaqLessLines?"#DC2626":"#E5E7EB")}},"LESS")
-                      ,React.createElement('span',{onClick:function(){updAM(_i,"cmOpen",!rows[_i].cmOpen);},title:"Comment",style:{fontSize:12,cursor:"pointer",flexShrink:0,opacity:row.comment?1:0.3}},"\uD83D\uDCAC")
                     )
                   )
 
@@ -7498,11 +6735,6 @@ function SabaqEntryPage({studentNames,records,dorRecords,setRecords,setDorRecord
                       )
                   )
 
-                )
-
-                // Comment line (shows when there is a comment, or when the 💬 is tapped)
-                ,(row.comment||row.cmOpen)&&React.createElement('div',{style:{padding:"0 12px 7px 12px"}}
-                  ,React.createElement('input',{type:"text",value:row.comment||"",placeholder:"Comment for "+shortName(row.name)+"\u2026",onChange:function(e){updAM(_i,"comment",e.target.value);},style:{width:"100%",boxSizing:"border-box",fontSize:12,border:"1px solid #E5E7EB",borderRadius:8,padding:"6px 8px",background:"#FFFDF5",outline:"none"}})
                 )
 
                 // Last Sabaq sub-row
