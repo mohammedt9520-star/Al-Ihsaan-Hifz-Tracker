@@ -211,7 +211,7 @@ var _dp=null;window.addEventListener("beforeinstallprompt",function(e){e.prevent
 const defaultDorEntry={id:"",studentName:"",date:"",dor1Juz:"",dor1Quarter:"",dor1Mistakes:"",dor1Repeated:false,dor2Juz:"",dor2Quarter:"",dor2Mistakes:"",dor2Repeated:false,paraTest:false,paraTestJuz:"",paraTestTotalMistakes:"",paraTestResult:"Passed",paraDor:false};
 
 
-const APP_VERSION='hifz-20261219-075329';
+const APP_VERSION='hifz-20261219-075741';
 const SUPABASE_URL="https://yyfkoenhpotzcuwxpnsy.supabase.co";
 const SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl5ZmtvZW5ocG90emN1d3hwbnN5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAzMDM4NzgsImV4cCI6MjA5NTg3OTg3OH0.UDVDhOZgvtMcN89F1hz0725nmVJ7bCLW-BjUxhKZs4g";
 // ── SUPABASE LAYER ─────────────────────────────────────────────
@@ -8025,7 +8025,17 @@ function NextUpPage({records}){
   const rotaOf=(c,d)=>{const m=(cfgNow.s||{})[c]||{};return Object.keys(m).filter(k=>!m[k].off&&m[k].d&&m[k].d[d]).sort((a,b)=>m[a].d[d]-m[b].d[d]).map(k=>(roster[c]||[]).find(x=>norm(x)===k)||m[k].n||k);};   // that weekday's fixed readers, slot 1 then 2
   const fixedSet=c=>new Set(rotaOf(c,dow).map(norm));
   // a new day always starts with a clean pool: yesterday's called/absent lists are ignored
-  const fresh=s=>s.day===todayStr?s:Object.assign({},s,{day:todayStr,name:"",second:false,called:{},absent:{},deferred:{},modes:{},again:{},done2:{},hist:{},fxNR:{},nx:{},top:[],plan:{},planSig:{}});
+  const fresh=s=>{
+    if(s.day===todayStr)return s;
+    // keep a short memory of each class day's order so the next days can avoid repeating it
+    const past=Object.assign({},s.past||{});
+    if(s.day&&s.hist)Object.keys(s.hist).forEach(c=>{
+      const h=s.hist[c]||[];if(!h.length)return;
+      const dd=new Date(s.day+"T12:00:00").getDay();
+      past[c]=[...(past[c]||[]).filter(e=>e&&e.d!==s.day),{d:s.day,f:rotaOf(c,dd).length,o:h.map(x=>x.n)}].slice(-7);
+    });
+    return Object.assign({},s,{day:todayStr,name:"",second:false,called:{},absent:{},deferred:{},modes:{},again:{},done2:{},hist:{},fxNR:{},nx:{},top:[],plan:{},planSig:{},past:past});
+  };
   // Hafidh students (marked on their profile) are "blue" (called twice) automatically every day.
   const hafidhSet=React.useMemo(()=>new Set((records||[]).filter(r=>r&&r.isStudentProfile&&r.isHafidh).map(r=>norm(r.name))),[records]);
   const GAP=5;   // a second call comes only after at least this many other calls, so the student has time to get ready
@@ -8086,6 +8096,14 @@ function NextUpPage({records}){
   const poolOf=(c,s)=>[...mainOf(c,s),...queueOf(c,s),...owedOf(c,s).map(o=>o.name)];
   const callCount=(c,s)=>gi(s,"hist",c).length;
   const posOf=(c,n)=>(scfg(c,n).p||[]).map(Number).filter(x=>x>0);
+  // ---- memory of previous class days (order of calls) ----
+  const pastOf=(c,s)=>((s.past||{})[c]||[]).filter(e=>e&&e.d<todayStr&&Array.isArray(e.o)).slice(-3);
+  const pairKey=(a,b)=>[a,b].sort().join("|");
+  const adjPairs=(c,s)=>{const set={};pastOf(c,s).forEach(e=>{for(let i=0;i+1<e.o.length;i++)set[pairKey(e.o[i],e.o[i+1])]=1;});return set;};   // who stood next to whom, last 3 days
+  const lastYOf=(c,s)=>{const p=pastOf(c,s);if(!p.length)return null;const e=p[p.length-1];return e.o[e.o.length-1]||null;};   // last called last time
+  const yPos=(c,s,n)=>{const p=pastOf(c,s);if(!p.length)return 0;const e=p[p.length-1],i=e.o.indexOf(n);return i<0?0:(e.f||0)+i+1;};   // their position last time
+  const lateOf=(c,s,n)=>{const v=[];pastOf(c,s).slice(-2).forEach(e=>{const i=e.o.indexOf(n);if(i>=0&&e.o.length>1)v.push(i/(e.o.length-1));});return v.length?v.reduce((x,y)=>x+y,0)/v.length:0.5;};   // 0 = first ... 1 = last
+  function wpick(list,wf){const w=list.map(wf),tot=w.reduce((x,y)=>x+y,0);let r=rnd(1000000)/1000000*tot;for(let i=0;i<list.length;i++){r-=w[i];if(r<0)return list[i];}return list[list.length-1];}
   const isTwice=(c,n)=>!!scfg(c,n).tw||hafidhSet.has(norm(n));
   const planSig=c=>JSON.stringify((roster[c]||[]).map(n=>[n,posOf(c,n),isTwice(c,n)?1:0]).filter(x=>x[1].length||x[2]));
   // Today's draw: every student with position limits is given ONE random position from the spots ticked for them
@@ -8102,7 +8120,14 @@ function NextUpPage({records}){
     for(let i=rs.length-1;i>0;i--){const j=rnd(i+1);const t=rs[i];rs[i]=rs[j];rs[j]=t;}
     const opts=n=>(posOf(c,n).length?posOf(c,n):Array.from({length:win},(_,i)=>p0+i)).filter(p=>p>=p0&&p<=maxPos);
     rs.sort((a,b)=>opts(a).length-opts(b).length);   // fewest options first, so they are not squeezed out
-    rs.forEach(n=>{const f=opts(n).filter(p=>!taken[p]);if(!f.length)return;const p=f[rnd(f.length)];taken[p]=1;plan[n]=p;});
+    const pairs=adjPairs(c,s0),lastY=lastYOf(c,s0),by={};
+    rs.forEach(n=>{
+      let f=opts(n).filter(p=>!taken[p]);if(!f.length)return;
+      const yp=yPos(c,s0,n);if(yp){const g=f.filter(p=>p!==yp);if(g.length)f=g;}                      // not the same place as last time
+      if(n===lastY){const g=f.filter(p=>p<maxPos);if(g.length)f=g;}                                   // last last time -> not last again
+      const g2=f.filter(p=>![by[p-1],by[p+1]].some(o=>o&&pairs[pairKey(n,o)]));if(g2.length)f=g2;   // not next to someone they stood next to lately
+      const p=f[rnd(f.length)];taken[p]=1;by[p]=n;plan[n]=p;
+    });
     return Object.assign({},s0,{plan:Object.assign({},s0.plan||{},{[c]:plan}),planSig:Object.assign({},s0.planSig||{},{[c]:planSig(c)})});
   }
   function pickNext(s,c){
@@ -8117,7 +8142,12 @@ function NextUpPage({records}){
       if(free.length){
         const tw=free.filter(x=>modeOf(c,s,x)==="b");   // blue students get their FIRST call near the beginning
         const src=tw.length?tw:free;
-        return{name:src[rnd(src.length)],second:false};
+        // never the same neighbours as the last few days, yesterday's last is called before the end, and anyone who was late recently is more likely to come earlier
+        const pairs=adjPairs(c,s),lastY=lastYOf(c,s),hh=gi(s,"hist",c),L=hh.length?hh[hh.length-1].n:null;
+        const nxt=pend.find(x=>plan[x]===p+1)||null;   // someone already booked for the very next place
+        if(lastY&&free.length>1&&free.includes(lastY)&&free.filter(x=>x!==lastY).length<=1)return{name:lastY,second:false};
+        const ok=src.filter(x=>!((L&&pairs[pairKey(L,x)])||(nxt&&pairs[pairKey(x,nxt)])));
+        return{name:wpick(ok.length?ok:src,x=>1+3*lateOf(c,s,x)),second:false};
       }
       const mn2=Math.min(...pend.map(x=>plan[x]));return{name:pend.find(x=>plan[x]===mn2),second:false};   // only position-limited students left
     }
