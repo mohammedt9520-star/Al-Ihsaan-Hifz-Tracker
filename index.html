@@ -211,7 +211,7 @@ var _dp=null;window.addEventListener("beforeinstallprompt",function(e){e.prevent
 const defaultDorEntry={id:"",studentName:"",date:"",dor1Juz:"",dor1Quarter:"",dor1Mistakes:"",dor1Repeated:false,dor2Juz:"",dor2Quarter:"",dor2Mistakes:"",dor2Repeated:false,paraTest:false,paraTestJuz:"",paraTestTotalMistakes:"",paraTestResult:"Passed",paraDor:false};
 
 
-const APP_VERSION='hifz-20261219-073125';
+const APP_VERSION='hifz-20261219-074826';
 const SUPABASE_URL="https://yyfkoenhpotzcuwxpnsy.supabase.co";
 const SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl5ZmtvZW5ocG90emN1d3hwbnN5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAzMDM4NzgsImV4cCI6MjA5NTg3OTg3OH0.UDVDhOZgvtMcN89F1hz0725nmVJ7bCLW-BjUxhKZs4g";
 // ── SUPABASE LAYER ─────────────────────────────────────────────
@@ -8006,6 +8006,9 @@ function NextUpPage({records}){
   const [cfg,setCfg]=React.useState(()=>{try{return JSON.parse(localStorage.getItem("hifz_readingCfg")||"null");}catch(e){return null;}});   // reading settings (days + positions per student)
   const [gear,setGear]=React.useState(false);        // settings sheet open
   const [openN,setOpenN]=React.useState("");         // student whose settings are expanded
+  const [scanRes,setScanRes]=React.useState(null);   // what was read from an uploaded picture, waiting to be checked
+  const [scanBusy,setScanBusy]=React.useState(false);
+  const [scanErr,setScanErr]=React.useState("");
   const cfgTimer=React.useRef(null);
   const [,setClock]=React.useState(0);            // re-renders every minute so a page left open overnight notices the new day
   const autoRef=React.useRef({});                  // "day|class" -> the first name has already been handled
@@ -8019,7 +8022,7 @@ function NextUpPage({records}){
   const defaultCfg=()=>{const o={v:1,s:{}};Object.keys(READING_ROTA).forEach(c=>{o.s[c]={};Object.keys(READING_ROTA[c]).forEach(d=>{(READING_ROTA[c][d]||[]).forEach((raw,i)=>{const k=norm(raw);const e=o.s[c][k]=o.s[c][k]||{n:raw,d:{},p:[]};e.d[d]=i+1;});});});return o;};
   const cfgNow=(cfg&&cfg.s)?cfg:defaultCfg();
   const scfg=(c,n)=>{const e=((cfgNow.s||{})[c]||{})[norm(n)];return e||{d:{},p:[]};};
-  const rotaOf=(c,d)=>{const m=(cfgNow.s||{})[c]||{};return Object.keys(m).filter(k=>m[k].d&&m[k].d[d]).sort((a,b)=>m[a].d[d]-m[b].d[d]).map(k=>(roster[c]||[]).find(x=>norm(x)===k)||m[k].n||k);};   // that weekday's fixed readers, slot 1 then 2
+  const rotaOf=(c,d)=>{const m=(cfgNow.s||{})[c]||{};return Object.keys(m).filter(k=>!m[k].off&&m[k].d&&m[k].d[d]).sort((a,b)=>m[a].d[d]-m[b].d[d]).map(k=>(roster[c]||[]).find(x=>norm(x)===k)||m[k].n||k);};   // that weekday's fixed readers, slot 1 then 2
   const fixedSet=c=>new Set(rotaOf(c,dow).map(norm));
   // a new day always starts with a clean pool: yesterday's called/absent lists are ignored
   const fresh=s=>s.day===todayStr?s:Object.assign({},s,{day:todayStr,name:"",second:false,called:{},absent:{},deferred:{},modes:{},again:{},done2:{},hist:{},fxNR:{},nx:{},top:[],plan:{},planSig:{}});
@@ -8031,14 +8034,16 @@ function NextUpPage({records}){
   const modeOf=(c,s,n)=>{
     if((s.absent&&s.absent[c]||[]).includes(n))return "a";
     const m=gi(s,"modes",c)[n];if(m==="b"||m==="n")return m;
-    return hafidhSet.has(norm(n))?"b":"n";
+    return (hafidhSet.has(norm(n))||scfg(c,n).tw)?"b":"n";   // Hafidh and anyone ticked "called twice" are blue
   };
-  const roster=React.useMemo(()=>{
+  const allRoster=React.useMemo(()=>{
     const isReal=n=>{if(!n||n.startsWith("(")||n.startsWith("*"))return false;const l=n.toLowerCase();return !["instances","1-5","dd/mm"].some(w=>l.includes(w));};
     const m={"HIFZ CLASS A":new Set(),"HIFZ CLASS B":new Set()};
     (records||[]).forEach(r=>{if(r&&m[r.class]&&isReal(r.name))m[r.class].add(r.name);});
     return{"HIFZ CLASS A":[...m["HIFZ CLASS A"]].sort(),"HIFZ CLASS B":[...m["HIFZ CLASS B"]].sort()};
   },[records]);
+  // students switched OFF in the settings are left out of everything (never shown, never called, never a first reader)
+  const roster=React.useMemo(()=>{const o={};Object.keys(allRoster).forEach(c=>{o[c]=allRoster[c].filter(n=>!(((cfgNow.s||{})[c]||{})[norm(n)]||{}).off);});return o;},[allRoster,cfg]);
   function rnd(n){const a=new Uint32Array(1);const lim=Math.floor(4294967296/n)*n;do{crypto.getRandomValues(a);}while(a[0]>=lim);return a[0]%n;}
   const load=React.useCallback(async function(){
     try{
@@ -8081,7 +8086,8 @@ function NextUpPage({records}){
   const poolOf=(c,s)=>[...mainOf(c,s),...queueOf(c,s),...owedOf(c,s).map(o=>o.name)];
   const callCount=(c,s)=>gi(s,"hist",c).length;
   const posOf=(c,n)=>(scfg(c,n).p||[]).map(Number).filter(x=>x>0);
-  const planSig=c=>JSON.stringify((roster[c]||[]).map(n=>[n,posOf(c,n)]).filter(x=>x[1].length));
+  const isTwice=(c,n)=>!!scfg(c,n).tw||hafidhSet.has(norm(n));
+  const planSig=c=>JSON.stringify((roster[c]||[]).map(n=>[n,posOf(c,n),isTwice(c,n)?1:0]).filter(x=>x[1].length||x[2]));
   // Today's draw: every student with position limits is given ONE random position from the spots ticked for them
   // (so nobody is always 3rd or always 4th). Re-drawn on a new day, on "Start over", or when the settings change.
   function ensurePlan(raw,c){
@@ -8090,9 +8096,11 @@ function NextUpPage({records}){
     const fx=fixedSet(c),F=fx.size,p0=F+callCount(c,s0)+1,ab=s0.absent[c]||[],dfr=gi(s0,"deferred",c),cl=s0.called[c]||[];
     const elig=roster[c].filter(n=>!fx.has(norm(n))&&!ab.includes(n)&&!dfr.includes(n)&&!cl.includes(n));
     const maxPos=p0-1+elig.length,taken={},plan={};
-    const rs=elig.filter(n=>posOf(c,n).length);
+    const rs=elig.filter(n=>posOf(c,n).length||isTwice(c,n));
+    // "called twice" students without ticked positions get their first call at a random place in the first few (so it is not always the same spot)
+    const win=Math.max(5,elig.filter(n=>isTwice(c,n)).length+2);
     for(let i=rs.length-1;i>0;i--){const j=rnd(i+1);const t=rs[i];rs[i]=rs[j];rs[j]=t;}
-    const opts=n=>posOf(c,n).filter(p=>p>=p0&&p<=maxPos);
+    const opts=n=>(posOf(c,n).length?posOf(c,n):Array.from({length:win},(_,i)=>p0+i)).filter(p=>p>=p0&&p<=maxPos);
     rs.sort((a,b)=>opts(a).length-opts(b).length);   // fewest options first, so they are not squeezed out
     rs.forEach(n=>{const f=opts(n).filter(p=>!taken[p]);if(!f.length)return;const p=f[rnd(f.length)];taken[p]=1;plan[n]=p;});
     return Object.assign({},s0,{plan:Object.assign({},s0.plan||{},{[c]:plan}),planSig:Object.assign({},s0.planSig||{},{[c]:planSig(c)})});
@@ -8219,6 +8227,43 @@ function NextUpPage({records}){
     });
     if(bumped)showToast(shortName(bumped)+" no longer reads "+(slot===1?"first":"second")+" on that day","info",3200);
   }
+  function toggleOff(c,n){updateCfg(b=>{const e=entryOf(b,c,n);if(e.off)delete e.off;else e.off=true;});}
+  function toggleTwice(c,n){updateCfg(b=>{const e=entryOf(b,c,n);if(e.tw)delete e.tw;else e.tw=true;});}
+  // ---- upload a picture of the first-readers timetable, read it, let the teacher check it, then apply ----
+  const DOWKEY={Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6,Sun:0};
+  async function scanFile(file){
+    if(!file)return;
+    setScanBusy(true);setScanErr("");setScanRes(null);
+    try{
+      const url=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file);});
+      const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url;});
+      const sc=Math.min(1,1800/Math.max(img.width,img.height)),cv=document.createElement("canvas");
+      cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);
+      cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+      const b64=cv.toDataURL("image/jpeg",0.85).split(",")[1];
+      const t=await sbGetToken();
+      const r=await fetch(SUPABASE_URL+"/functions/v1/read-reading-order",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+t},body:JSON.stringify({image:b64,mediaType:"image/jpeg",defaultClass:cls,classes:allRoster})});
+      const j=await r.json();
+      if(!r.ok||j.error)throw new Error(j.error||("error "+r.status));
+      if(!Object.keys(j.classes||{}).length)setScanErr("I couldn't find a first-readers timetable in that picture. Try a clearer, straight-on photo.");
+      else setScanRes(j.classes);
+    }catch(e){setScanErr("Couldn't read that picture ("+(e.message||e)+"). Try again with a clearer photo.");}
+    setScanBusy(false);
+  }
+  function scanSet(c,day,idx,val){setScanRes(p=>{const n=JSON.parse(JSON.stringify(p));n[c][day]=n[c][day]||[null,null];n[c][day][idx]=val||null;return n;});}
+  function scanApply(){
+    updateCfg(b=>{
+      Object.keys(scanRes).forEach(c=>{
+        const m=(b.s[c]=b.s[c]||{});
+        Object.keys(scanRes[c]).forEach(dn=>{
+          const d=DOWKEY[dn];if(d===undefined)return;
+          Object.keys(m).forEach(k=>{if(m[k].d)delete m[k].d[d];});   // that day's old 1st/2nd readers are replaced
+          (scanRes[c][dn]||[]).forEach((nm,i)=>{if(nm)entryOf(b,c,nm).d[d]=i+1;});
+        });
+      });
+    });
+    setScanRes(null);showToast("Reading-first order updated","success",2500);
+  }
   function setPos(c,n,arr){updateCfg(b=>{entryOf(b,c,n).p=[...new Set(arr)].sort((x,y)=>x-y);});}
   const DAYS=[[1,"Mon"],[2,"Tue"],[3,"Wed"],[4,"Thu"],[5,"Fri"],[6,"Sat"],[0,"Sun"]];
   const fmtPos=arr=>{const a=[...new Set(arr.map(Number))].sort((x,y)=>x-y),out=[];let i=0;while(i<a.length){let j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;out.push(j>i?a[i]+"–"+a[j]:String(a[i]));i=j+1;}return out.join(", ");};
@@ -8301,7 +8346,7 @@ function NextUpPage({records}){
         React.createElement('button',{onClick:undo,disabled:!called.length,style:{background:"transparent",border:"none",color:called.length?"#374151":"#c4c9c5",fontSize:13,textDecoration:"underline",cursor:called.length?"pointer":"default",padding:"4px 8px"}},"Undo last"),
         React.createElement('button',{onClick:startOver,style:{background:"transparent",border:"none",color:"#374151",fontSize:13,textDecoration:"underline",cursor:"pointer",padding:"4px 8px"}},"Start over"))),
     gear&&(()=>{
-      const list=[...roster[cls]].sort((x,y)=>x.localeCompare(y)),N=Math.max(roster[cls].length,6),fsx=fresh(st);
+      const list=[...allRoster[cls]].sort((x,y)=>x.localeCompare(y)),N=Math.max(roster[cls].length,6),fsx=fresh(st);
       const cap={fontSize:10.5,fontWeight:800,letterSpacing:"0.1em",textTransform:"uppercase",color:"#8a7a4a",margin:"12px 0 6px"};
       const chip=(on,bg,fg)=>({border:"1.5px solid "+(on?bg:"#e5e7eb"),background:on?bg:"#fff",color:on?fg:"#6b7280",borderRadius:12,cursor:"pointer",fontFamily:"inherit"});
       return React.createElement('div',{style:{position:"fixed",top:0,left:0,right:0,bottom:0,zIndex:3000,background:"rgba(15,23,42,0.55)",display:"flex",alignItems:"flex-end",justifyContent:"center"},onClick:()=>setGear(false)},
@@ -8315,20 +8360,49 @@ function NextUpPage({records}){
                 ["HIFZ CLASS A","HIFZ CLASS B"].map(c=>React.createElement('button',{key:c,onClick:()=>{setCls(c);setOpenN("");},style:pill(cls===c)},label(c))))),
             React.createElement('div',{style:{fontSize:12,color:"#6b7280",textAlign:"center",marginTop:8,lineHeight:1.45}},"Tap a name to choose the days they read first and the positions they can come in. The button on the right is for today only.")),
           React.createElement('div',{style:{overflowY:"auto",padding:"4px 12px 24px"}},
+            React.createElement('div',{style:{background:"#fff",border:"1.5px dashed #c9a553",borderRadius:16,padding:"12px 14px",margin:"8px 0"}},
+              React.createElement('div',{style:{fontSize:14,fontWeight:800,color:"#1a1f2e"}},"\uD83D\uDCF7 Read first-readers from a picture"),
+              React.createElement('div',{style:{fontSize:12,color:"#6b7280",margin:"3px 0 8px",lineHeight:1.45}},"Upload a photo or screenshot of the timetable (who reads 1st and 2nd each day). It is read for you, then you can check and change it before it is applied."),
+              React.createElement('label',{style:{display:"inline-block",padding:"10px 16px",borderRadius:12,background:scanBusy?"#9ca3af":"#0d6b5e",color:"#fff",fontWeight:800,fontSize:13,cursor:scanBusy?"default":"pointer"}},
+                scanBusy?"Reading the picture\u2026":"Choose a picture",
+                React.createElement('input',{type:"file",accept:"image/*",disabled:scanBusy,style:{display:"none"},onChange:e=>{const f=e.target.files&&e.target.files[0];e.target.value="";scanFile(f);}})),
+              scanErr&&React.createElement('div',{style:{marginTop:8,fontSize:12,color:"#b91c1c",background:"#fef2f2",borderRadius:8,padding:"7px 9px"}},scanErr),
+              scanRes&&React.createElement('div',{style:{marginTop:12}},
+                React.createElement('div',{style:{fontSize:12,fontWeight:700,color:"#92400e",marginBottom:6}},"Check what was read, change anything that is wrong, then apply:"),
+                Object.keys(scanRes).map(c=>React.createElement('div',{key:c,style:{marginBottom:10}},
+                  React.createElement('div',{style:{fontSize:12,fontWeight:800,color:"#8a6a20",margin:"4px 0"}},label(c)),
+                  DAYS.filter(x=>scanRes[c][x[1]]).map(x=>{const v=scanRes[c][x[1]]||[null,null];
+                    return React.createElement('div',{key:x[1],style:{display:"grid",gridTemplateColumns:"38px 1fr 1fr",gap:6,alignItems:"center",marginBottom:5}},
+                      React.createElement('div',{style:{fontSize:12,fontWeight:800,color:"#374151"}},x[1]),
+                      [0,1].map(i=>React.createElement('select',{key:i,value:v[i]||"",onChange:e=>scanSet(c,x[1],i,e.target.value),style:{minWidth:0,fontSize:12,border:"1.5px solid "+(v[i]?"#e5e7eb":"#fca5a5"),borderRadius:8,padding:"6px 3px",background:"#fff"}},
+                        React.createElement('option',{value:""},i===0?"1st \u2014":"2nd \u2014"),
+                        allRoster[c].map(nm=>React.createElement('option',{key:nm,value:nm},(i===0?"1st: ":"2nd: ")+shortName(nm))))));
+                  }))),
+                React.createElement('div',{style:{display:"flex",gap:8}},
+                  React.createElement('button',{onClick:scanApply,style:{flex:1.4,height:42,border:"none",borderRadius:12,background:"#0d6b5e",color:"#fff",fontWeight:800,fontSize:13,cursor:"pointer"}},"Apply to reading order"),
+                  React.createElement('button',{onClick:()=>setScanRes(null),style:{flex:1,height:42,border:"1.5px solid #e5e7eb",borderRadius:12,background:"#fff",color:"#6b7280",fontWeight:700,fontSize:13,cursor:"pointer"}},"Cancel")))),
             list.map(n=>{
-              const e=scfg(cls,n),open=openN===n,mode=modeOf(cls,fsx,n),isCalled=(fsx.called[cls]||[]).includes(n),pos=posOf(cls,n);
+              const e=scfg(cls,n),off=!!e.off,twice=!!e.tw||hafidhSet.has(norm(n)),open=openN===n,mode=modeOf(cls,fsx,n),isCalled=(fsx.called[cls]||[]).includes(n),pos=posOf(cls,n);
               const days=DAYS.filter(x=>e.d&&e.d[x[0]]);
               const md=mode==="a"?{t:"Absent today",bg:"#fef2f2",fg:"#b91c1c",bd:"#fca5a5"}:mode==="b"?{t:"Twice today",bg:"#eff6ff",fg:"#1d4ed8",bd:"#93c5fd"}:{t:"Normal",bg:"#fff",fg:"#6b7280",bd:"#e5e7eb"};
-              return React.createElement('div',{key:n,style:{background:"#fff",border:"1.5px solid "+(open?"#c9a553":"#ece7d6"),borderRadius:16,margin:"8px 0",overflow:"hidden"}},
-                React.createElement('div',{style:{display:"flex",alignItems:"center",gap:8,padding:"10px 10px 10px 14px"}},
-                  React.createElement('div',{onClick:()=>setOpenN(open?"":n),style:{flex:1,minWidth:0,cursor:"pointer"}},
+              return React.createElement('div',{key:n,style:{background:off?"#f5f5f4":"#fff",border:"1.5px solid "+(open?"#c9a553":"#ece7d6"),borderRadius:16,margin:"8px 0",overflow:"hidden"}},
+                React.createElement('div',{style:{display:"flex",alignItems:"center",gap:8,padding:"10px 10px 10px 12px"}},
+                  React.createElement('button',{onClick:()=>toggleOff(cls,n),title:off?"Off – tap to show again":"On – tap to hide","aria-label":off?"Show "+n:"Hide "+n,style:{flexShrink:0,width:46,height:28,borderRadius:14,border:"none",cursor:"pointer",background:off?"#d1d5db":"#22c55e",position:"relative",padding:0}},
+                    React.createElement('span',{style:{position:"absolute",top:3,left:off?3:21,width:22,height:22,borderRadius:"50%",background:"#fff",boxShadow:"0 1px 3px rgba(0,0,0,0.3)",transition:"left .15s"}})),
+                  React.createElement('div',{onClick:()=>setOpenN(open?"":n),style:{flex:1,minWidth:0,cursor:"pointer",opacity:off?0.5:1}},
                     React.createElement('div',{style:{fontSize:16,fontWeight:700,color:"#1a1f2e",overflowWrap:"anywhere"}},n),
-                    React.createElement('div',{style:{display:"flex",flexWrap:"wrap",gap:5,marginTop:5}},
+                    off?React.createElement('div',{style:{fontSize:11,fontWeight:700,color:"#9ca3af",marginTop:4}},"Switched off – not shown or called"):React.createElement('div',{style:{display:"flex",flexWrap:"wrap",gap:5,marginTop:5}},
+                      twice&&React.createElement('span',{style:{fontSize:11,fontWeight:700,background:"#dbeafe",color:"#1d4ed8",borderRadius:8,padding:"2px 8px"}},"Twice ×2"),
                       days.map(x=>React.createElement('span',{key:x[0],style:{fontSize:11,fontWeight:700,background:"#fef3c7",color:"#92400e",borderRadius:8,padding:"2px 8px"}},x[1]+" \u00B7 "+(e.d[x[0]]===1?"1st":"2nd"))),
                       React.createElement('span',{style:{fontSize:11,fontWeight:700,background:pos.length?"#e0f2fe":"#f3f4f6",color:pos.length?"#0369a1":"#9ca3af",borderRadius:8,padding:"2px 8px"}},pos.length?"Positions "+fmtPos(pos):"Any position"))),
-                  React.createElement('button',{onClick:()=>{if(!isCalled)cycleMode(n);},disabled:isCalled,title:"Today: tap to change",style:{flexShrink:0,border:"1.5px solid "+md.bd,background:md.bg,color:md.fg,borderRadius:12,padding:"8px 10px",fontSize:12,fontWeight:700,cursor:isCalled?"default":"pointer",opacity:isCalled?0.5:1,textDecoration:mode==="a"?"line-through":"none"}},isCalled?"\u2713 Called":md.t),
+                  !off&&React.createElement('button',{onClick:()=>{if(!isCalled)cycleMode(n);},disabled:isCalled,title:"Today: tap to change",style:{flexShrink:0,border:"1.5px solid "+md.bd,background:md.bg,color:md.fg,borderRadius:12,padding:"8px 10px",fontSize:12,fontWeight:700,cursor:isCalled?"default":"pointer",opacity:isCalled?0.5:1,textDecoration:mode==="a"?"line-through":"none"}},isCalled?"\u2713 Called":md.t),
                   React.createElement('div',{onClick:()=>setOpenN(open?"":n),style:{flexShrink:0,color:"#9ca3af",fontSize:16,cursor:"pointer",padding:"4px"}},open?"\u25B2":"\u25BC")),
                 open&&React.createElement('div',{style:{padding:"0 14px 14px",borderTop:"1px dashed #ece7d6"}},
+                  React.createElement('div',{onClick:()=>{if(!hafidhSet.has(norm(n)))toggleTwice(cls,n);},style:{display:"flex",alignItems:"flex-start",gap:10,marginTop:12,padding:"10px 12px",borderRadius:12,border:"1.5px solid "+(twice?"#93c5fd":"#e5e7eb"),background:twice?"#eff6ff":"#fff",cursor:hafidhSet.has(norm(n))?"default":"pointer"}},
+                    React.createElement('span',{style:{flexShrink:0,width:22,height:22,borderRadius:6,border:"2px solid "+(twice?"#2563eb":"#d1d5db"),background:twice?"#2563eb":"#fff",color:"#fff",fontSize:14,fontWeight:800,display:"flex",alignItems:"center",justifyContent:"center",marginTop:1}},twice?"✓":""),
+                    React.createElement('div',null,
+                      React.createElement('div',{style:{fontSize:14,fontWeight:700,color:"#1a1f2e"}},"Called twice"),
+                      React.createElement('div',{style:{fontSize:11.5,color:"#6b7280",lineHeight:1.45,marginTop:2}},hafidhSet.has(norm(n))?"Hafidh students are always called twice.":"Called once in the first few places and once again later (at least 5 calls after the first)."))),
                   React.createElement('div',{style:cap},"Reads first on"),
                   React.createElement('div',{style:{display:"grid",gridTemplateColumns:"repeat(7,1fr)",gap:5}},
                     DAYS.map(x=>{const v=(e.d&&e.d[x[0]])||0;
@@ -8337,13 +8411,17 @@ function NextUpPage({records}){
                         React.createElement('span',{style:{fontSize:10.5,fontWeight:800,opacity:v?1:0.55}},v===1?"1st":v===2?"2nd":"\u2014"));})),
                   React.createElement('div',{style:{fontSize:11,color:"#9ca3af",marginTop:5}},"Tap a day again to switch between reading 1st, 2nd and not reading first."),
                   React.createElement('div',{style:cap},"Can come in these positions"),
+                  React.createElement('div',{style:{fontSize:12,color:"#4b5563",lineHeight:1.5,background:"#f0f9ff",border:"1px solid #bae6fd",borderRadius:10,padding:"8px 10px",marginBottom:8}},
+                    React.createElement('b',null,"Position"),
+                    " = where they read in the day’s order: 1st person, 2nd person, 3rd… The two first readers take places 1 and 2, so the first person called with Next is 3rd. Tick the places this student is allowed to read in – each day one of them is chosen at random, so it changes from day to day. ",
+                    React.createElement('i',null,"Example: tick 3, 4 and 5 and they will be called 3rd, 4th or 5th – never later. Tick nothing and they can come at any position.")),
                   React.createElement('div',{style:{display:"flex",gap:6,flexWrap:"wrap",marginBottom:8}},
                     [["Any position",()=>setPos(cls,n,[])],["Early",()=>setPos(cls,n,[3,4,5,6])],["Late",()=>setPos(cls,n,[N-3,N-2,N-1,N].filter(x=>x>0))]].map(pr=>
                       React.createElement('button',{key:pr[0],onClick:pr[1],style:Object.assign({},chip(false,"#0d6b5e","#fff"),{padding:"6px 12px",fontSize:12,fontWeight:700})},pr[0]))),
                   React.createElement('div',{style:{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(42px,1fr))",gap:6}},
                     Array.from({length:N},(_,i)=>i+1).map(p=>{const on=pos.includes(p);
                       return React.createElement('button',{key:p,onClick:()=>setPos(cls,n,on?pos.filter(x=>x!==p):[...pos,p]),style:Object.assign({},chip(on,"#0369a1","#fff"),{height:42,fontSize:15,fontWeight:800})},p);})),
-                  React.createElement('div',{style:{fontSize:11,color:"#9ca3af",marginTop:8,lineHeight:1.45}},pos.length?"Each day they are placed in one of the ticked positions at random. Positions 1 and 2 are taken by that day\u2019s first readers.":"Nothing ticked: they can be called at any position.")));
+                  React.createElement('div',{style:{fontSize:11,color:"#9ca3af",marginTop:8,lineHeight:1.45}},pos.length?"Each day they are placed in one of the ticked positions at random.":"Nothing ticked: they can be called at any position.")));
             }))));
     })());
 }
