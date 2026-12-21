@@ -211,7 +211,7 @@ var _dp=null;window.addEventListener("beforeinstallprompt",function(e){e.prevent
 const defaultDorEntry={id:"",studentName:"",date:"",dor1Juz:"",dor1Quarter:"",dor1Mistakes:"",dor1Repeated:false,dor2Juz:"",dor2Quarter:"",dor2Mistakes:"",dor2Repeated:false,paraTest:false,paraTestJuz:"",paraTestTotalMistakes:"",paraTestResult:"Passed",paraDor:false};
 
 
-const APP_VERSION='hifz-20261219-075741';
+const APP_VERSION='hifz-20261221-064240';
 const SUPABASE_URL="https://yyfkoenhpotzcuwxpnsy.supabase.co";
 const SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl5ZmtvZW5ocG90emN1d3hwbnN5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAzMDM4NzgsImV4cCI6MjA5NTg3OTg3OH0.UDVDhOZgvtMcN89F1hz0725nmVJ7bCLW-BjUxhKZs4g";
 // ── SUPABASE LAYER ─────────────────────────────────────────────
@@ -8024,6 +8024,7 @@ function NextUpPage({records}){
   const scfg=(c,n)=>{const e=((cfgNow.s||{})[c]||{})[norm(n)];return e||{d:{},p:[]};};
   const rotaOf=(c,d)=>{const m=(cfgNow.s||{})[c]||{};return Object.keys(m).filter(k=>!m[k].off&&m[k].d&&m[k].d[d]).sort((a,b)=>m[a].d[d]-m[b].d[d]).map(k=>(roster[c]||[]).find(x=>norm(x)===k)||m[k].n||k);};   // that weekday's fixed readers, slot 1 then 2
   const fixedSet=c=>new Set(rotaOf(c,dow).map(norm));
+  const fixedRead=(c,s)=>rotaOf(c,dow).filter(n=>!gi(s,"fxNR",c).includes(n)).length;   // first readers who really read at the top
   // a new day always starts with a clean pool: yesterday's called/absent lists are ignored
   const fresh=s=>{
     if(s.day===todayStr)return s;
@@ -8032,7 +8033,7 @@ function NextUpPage({records}){
     if(s.day&&s.hist)Object.keys(s.hist).forEach(c=>{
       const h=s.hist[c]||[];if(!h.length)return;
       const dd=new Date(s.day+"T12:00:00").getDay();
-      past[c]=[...(past[c]||[]).filter(e=>e&&e.d!==s.day),{d:s.day,f:rotaOf(c,dd).length,o:h.map(x=>x.n)}].slice(-7);
+      past[c]=[...(past[c]||[]).filter(e=>e&&e.d!==s.day),{d:s.day,f:rotaOf(c,dd).filter(n=>!((s.fxNR||{})[c]||[]).includes(n)).length,o:h.map(x=>x.n)}].slice(-7);
     });
     return Object.assign({},s,{day:todayStr,name:"",second:false,called:{},absent:{},deferred:{},modes:{},again:{},done2:{},hist:{},fxNR:{},nx:{},top:[],plan:{},planSig:{},past:past});
   };
@@ -8111,7 +8112,7 @@ function NextUpPage({records}){
   function ensurePlan(raw,c){
     const s0=fresh(raw);
     if(s0.plan&&s0.plan[c]&&(s0.planSig||{})[c]===planSig(c))return s0;
-    const fx=fixedSet(c),F=fx.size,p0=F+callCount(c,s0)+1,ab=s0.absent[c]||[],dfr=gi(s0,"deferred",c),cl=s0.called[c]||[];
+    const fx=fixedSet(c),F=fixedRead(c,s0),p0=F+callCount(c,s0)+1,ab=s0.absent[c]||[],dfr=gi(s0,"deferred",c),cl=s0.called[c]||[];
     const elig=roster[c].filter(n=>!fx.has(norm(n))&&!ab.includes(n)&&!dfr.includes(n)&&!cl.includes(n));
     const maxPos=p0-1+elig.length,taken={},plan={};
     const rs=elig.filter(n=>posOf(c,n).length||isTwice(c,n));
@@ -8135,7 +8136,7 @@ function NextUpPage({records}){
     if(due.length)return{name:due[0].name,second:true,deferred:gi(s,"deferred",c)};
     const m=mainOf(c,s);
     if(m.length){
-      const plan=(s.plan&&s.plan[c])||{},p=fixedSet(c).size+n+1;   // p = the position of this call in today's order
+      const plan=(s.plan&&s.plan[c])||{},p=fixedRead(c,s)+n+1;   // p = the position of this call in today's order (first readers who really read count as 1st, 2nd)
       const pend=m.filter(x=>plan[x]!==undefined),dueP=pend.filter(x=>plan[x]<=p);
       if(dueP.length){const mn=Math.min(...dueP.map(x=>plan[x])),cs=dueP.filter(x=>plan[x]===mn);return{name:cs[rnd(cs.length)],second:false};}
       const free=m.filter(x=>plan[x]===undefined);
