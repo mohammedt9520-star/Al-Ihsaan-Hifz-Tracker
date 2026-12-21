@@ -211,7 +211,7 @@ var _dp=null;window.addEventListener("beforeinstallprompt",function(e){e.prevent
 const defaultDorEntry={id:"",studentName:"",date:"",dor1Juz:"",dor1Quarter:"",dor1Mistakes:"",dor1Repeated:false,dor2Juz:"",dor2Quarter:"",dor2Mistakes:"",dor2Repeated:false,paraTest:false,paraTestJuz:"",paraTestTotalMistakes:"",paraTestResult:"Passed",paraDor:false};
 
 
-const APP_VERSION='hifz-20261221-064240';
+const APP_VERSION='hifz-20261221-064419';
 const SUPABASE_URL="https://yyfkoenhpotzcuwxpnsy.supabase.co";
 const SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl5ZmtvZW5ocG90emN1d3hwbnN5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAzMDM4NzgsImV4cCI6MjA5NTg3OTg3OH0.UDVDhOZgvtMcN89F1hz0725nmVJ7bCLW-BjUxhKZs4g";
 // ── SUPABASE LAYER ─────────────────────────────────────────────
@@ -8035,7 +8035,7 @@ function NextUpPage({records}){
       const dd=new Date(s.day+"T12:00:00").getDay();
       past[c]=[...(past[c]||[]).filter(e=>e&&e.d!==s.day),{d:s.day,f:rotaOf(c,dd).filter(n=>!((s.fxNR||{})[c]||[]).includes(n)).length,o:h.map(x=>x.n)}].slice(-7);
     });
-    return Object.assign({},s,{day:todayStr,name:"",second:false,called:{},absent:{},deferred:{},modes:{},again:{},done2:{},hist:{},fxNR:{},nx:{},top:[],plan:{},planSig:{},past:past});
+    return Object.assign({},s,{day:todayStr,name:"",second:false,called:{},absent:{},deferred:{},modes:{},again:{},done2:{},hist:{},fxNR:{},nx:{},top:[],plan:{},plan2:{},planSig:{},past:past});
   };
   // Hafidh students (marked on their profile) are "blue" (called twice) automatically every day.
   const hafidhSet=React.useMemo(()=>new Set((records||[]).filter(r=>r&&r.isStudentProfile&&r.isHafidh).map(r=>norm(r.name))),[records]);
@@ -8114,22 +8114,29 @@ function NextUpPage({records}){
     if(s0.plan&&s0.plan[c]&&(s0.planSig||{})[c]===planSig(c))return s0;
     const fx=fixedSet(c),F=fixedRead(c,s0),p0=F+callCount(c,s0)+1,ab=s0.absent[c]||[],dfr=gi(s0,"deferred",c),cl=s0.called[c]||[];
     const elig=roster[c].filter(n=>!fx.has(norm(n))&&!ab.includes(n)&&!dfr.includes(n)&&!cl.includes(n));
-    const maxPos=p0-1+elig.length,taken={},plan={};
+    const twiceN=elig.filter(n=>isTwice(c,n)).length,maxPos=p0-1+elig.length,maxPos2=maxPos+twiceN,taken={},plan={},plan2={};
+    const MING=5;   // the second call comes at least this many places after the first
     const rs=elig.filter(n=>posOf(c,n).length||isTwice(c,n));
-    // "called twice" students without ticked positions get their first call at a random place in the first few (so it is not always the same spot)
-    const win=Math.max(5,elig.filter(n=>isTwice(c,n)).length+2);
+    // "called twice" students without ticked positions get their first call at a random place in the first few
+    const win=Math.max(5,twiceN+2);
     for(let i=rs.length-1;i>0;i--){const j=rnd(i+1);const t=rs[i];rs[i]=rs[j];rs[j]=t;}
-    const opts=n=>(posOf(c,n).length?posOf(c,n):Array.from({length:win},(_,i)=>p0+i)).filter(p=>p>=p0&&p<=maxPos);
+    const lim=n=>isTwice(c,n)?maxPos2:maxPos;
+    const opts=n=>(posOf(c,n).length?posOf(c,n):Array.from({length:win},(_,i)=>p0+i)).filter(p=>p>=p0&&p<=lim(n));
     rs.sort((a,b)=>opts(a).length-opts(b).length);   // fewest options first, so they are not squeezed out
     const pairs=adjPairs(c,s0),lastY=lastYOf(c,s0),by={};
     rs.forEach(n=>{
       let f=opts(n).filter(p=>!taken[p]);if(!f.length)return;
+      const tw=isTwice(c,n);
+      // twice: only first places that still leave a later place for the second call
+      const seconds=p1=>(posOf(c,n).length?posOf(c,n):Array.from({length:maxPos2-p0+1},(_,i)=>p0+i)).filter(q=>q>=p1+MING&&q<=maxPos2&&!taken[q]&&q!==p1);
+      if(tw){const g=f.filter(p=>seconds(p).length);if(g.length)f=g;}
       const yp=yPos(c,s0,n);if(yp){const g=f.filter(p=>p!==yp);if(g.length)f=g;}                      // not the same place as last time
       if(n===lastY){const g=f.filter(p=>p<maxPos);if(g.length)f=g;}                                   // last last time -> not last again
       const g2=f.filter(p=>![by[p-1],by[p+1]].some(o=>o&&pairs[pairKey(n,o)]));if(g2.length)f=g2;   // not next to someone they stood next to lately
       const p=f[rnd(f.length)];taken[p]=1;by[p]=n;plan[n]=p;
+      if(tw){const q=seconds(p);if(q.length){const p2=q[rnd(q.length)];taken[p2]=1;by[p2]=n;plan2[n]=p2;}}
     });
-    return Object.assign({},s0,{plan:Object.assign({},s0.plan||{},{[c]:plan}),planSig:Object.assign({},s0.planSig||{},{[c]:planSig(c)})});
+    return Object.assign({},s0,{plan2:Object.assign({},s0.plan2||{},{[c]:plan2}),plan:Object.assign({},s0.plan||{},{[c]:plan}),planSig:Object.assign({},s0.planSig||{},{[c]:planSig(c)})});
   }
   function pickNext(s,c){
     const n=callCount(c,s),owed=owedOf(c,s).sort((x,y)=>x.due-y.due),due=owed.filter(o=>o.due<=n);
@@ -8163,7 +8170,7 @@ function NextUpPage({records}){
     let called=s.called[c]||[],d2=gi(s,"done2",c),ag=Object.assign({},gi(s,"again",c)),dfr=gi(s,"deferred",c);
     if(r.dq)dfr=dfr.filter(x=>x!==r.dq);
     if(r.second){d2=[...d2.filter(x=>x!==nm),nm];delete ag[nm];}
-    else{called=[...called,nm];if(modeOf(c,s,nm)==="b")ag[nm]=n+1+GAP;}
+    else{called=[...called,nm];if(modeOf(c,s,nm)==="b"){const p2=((s.plan2||{})[c]||{})[nm];ag[nm]=p2?Math.max(n+1,p2-fixedRead(c,s)-1):n+1+GAP;}}
     return Object.assign({},s,{seq:(s.seq||0)+1,cls:c,name:nm,second:!!r.second,day:todayStr,at:new Date().toISOString(),
       called:Object.assign({},s.called,{[c]:called}),done2:Object.assign({},s.done2||{},{[c]:d2}),again:Object.assign({},s.again||{},{[c]:ag}),
       deferred:Object.assign({},s.deferred||{},{[c]:dfr}),hist:Object.assign({},s.hist||{},{[c]:[...hist,{n:nm,s:!!r.second}]})});
@@ -8216,7 +8223,7 @@ function NextUpPage({records}){
   }
   function startOver(){   // no confirmation step: it happens straight away
     const s=fresh(stRef.current),z=o=>Object.assign({},o||{},{[cls]:[]}),zo=o=>Object.assign({},o||{},{[cls]:{}});
-    push(Object.assign({},s,{seq:(s.seq||0)+1,cls:cls,day:todayStr,name:"",second:false,called:z(s.called),absent:z(s.absent),deferred:z(s.deferred),done2:z(s.done2),hist:z(s.hist),fxNR:z(s.fxNR),nx:Object.assign({},s.nx||{},{[cls]:0}),again:zo(s.again),modes:zo(s.modes),plan:Object.assign({},s.plan||{},{[cls]:undefined}),planSig:Object.assign({},s.planSig||{},{[cls]:undefined}),at:new Date().toISOString()}));
+    push(Object.assign({},s,{seq:(s.seq||0)+1,cls:cls,day:todayStr,name:"",second:false,called:z(s.called),absent:z(s.absent),deferred:z(s.deferred),done2:z(s.done2),hist:z(s.hist),fxNR:z(s.fxNR),nx:Object.assign({},s.nx||{},{[cls]:0}),again:zo(s.again),modes:zo(s.modes),plan:Object.assign({},s.plan||{},{[cls]:undefined}),plan2:Object.assign({},s.plan2||{},{[cls]:undefined}),planSig:Object.assign({},s.planSig||{},{[cls]:undefined}),at:new Date().toISOString()}));
   }
   // Tap a student: normal (once) -> absent (crossed out) -> blue (called twice) -> normal ...  (Hafidh students start as blue each day)
   function cycleMode(n){
@@ -8441,7 +8448,7 @@ function NextUpPage({records}){
                         React.createElement('span',{style:{fontSize:12,fontWeight:700}},x[1]),
                         React.createElement('span',{style:{fontSize:10.5,fontWeight:800,opacity:v?1:0.55}},v===1?"1st":v===2?"2nd":"\u2014"));})),
                   React.createElement('div',{style:cap},"Can come in these positions"),
-                  React.createElement('div',{style:{fontSize:12,color:"#4b5563",lineHeight:1.45,marginBottom:8}},"Place in the day’s order (1st, 2nd, 3rd…). Each day one ticked place is picked at random. First readers take 1–2."),
+                  React.createElement('div',{style:{fontSize:12,color:"#4b5563",lineHeight:1.45,marginBottom:8}},"Place in the day’s order (1st, 2nd, 3rd…). Each day a ticked place is picked at random. First readers take 1–2."+(twice?" Called twice: first call uses an early tick, second a later one.":"")),
                   React.createElement('div',{style:{display:"flex",gap:6,flexWrap:"wrap",marginBottom:8}},
                     [["Any position",()=>setPos(cls,n,[])],["Early",()=>setPos(cls,n,[3,4,5,6])],["Late",()=>setPos(cls,n,[N-3,N-2,N-1,N].filter(x=>x>0))]].map(pr=>
                       React.createElement('button',{key:pr[0],onClick:pr[1],style:Object.assign({},chip(false,"#0d6b5e","#fff"),{padding:"6px 12px",fontSize:12,fontWeight:700})},pr[0]))),
